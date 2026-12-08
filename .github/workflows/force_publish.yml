@@ -1,0 +1,85 @@
+name: 手动强制重建与分发（数据热更新，不发 APK）
+
+# 用途：源码/策展源改了但官方公告没变时，手动触发全量重建 + 全端分发。
+# 走 CI 受限密钥 HAOLI_DEPLOY_KEY 推服务器，不受本地 SSH 扫码影响。
+on:
+  workflow_dispatch:
+    inputs:
+      reason:
+        description: "本次重建原因"
+        required: true
+        default: "数据热更新"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: auto-update
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      SITE: https://oyster111.top
+      TZ: Asia/Shanghai
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: 安装依赖
+        run: pip install -r requirements.txt
+
+      - name: 策展源自检
+        run: |
+          python astronomy.py
+          python watch_astronomy.py --self-test
+
+      - name: 还原受限 SSH 私钥
+        env:
+          HAOLI_DEPLOY_KEY: ${{ secrets.HAOLI_DEPLOY_KEY }}
+        run: |
+          if [ -n "$HAOLI_DEPLOY_KEY" ]; then
+            printf '%s\n' "$HAOLI_DEPLOY_KEY" > "$RUNNER_TEMP/haoli_deploy_key"
+            chmod 600 "$RUNNER_TEMP/haoli_deploy_key"
+            echo "HAOLI_DEPLOY_KEY_FILE=$RUNNER_TEMP/haoli_deploy_key" >> "$GITHUB_ENV"
+          else
+            echo "::error::HAOLI_DEPLOY_KEY 未配置，无法推服务器"
+            exit 1
+          fi
+
+      - name: 全量重建（build.py）
+        run: python build.py > /tmp/build.log 2>&1 && tail -20 /tmp/build.log
+
+      - name: 分发到 haoli-site 仓 + 服务器 + CDN
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          HAOLI_SITE_TOKEN: ${{ secrets.HAOLI_SITE_TOKEN }}
+          HAOLI_DEPLOY_KEY_FILE: ${{ env.HAOLI_DEPLOY_KEY_FILE }}
+        run: |
+          FILES=$(git diff --name-only -- data ics 2026 2027 stats.json sitemap.xml robots.txt \
+                  | grep -vE 'apk.json|build-state.json|official-notice-report.json|official-notices/|discovery-|coverage-audit|governance-report|bjwh.json|update-plan' \
+                  | paste -sd, -)
+          echo "变化文件: $FILES"
+          if [ -n "$FILES" ]; then
+            python ci_publish.py --files "$FILES"
+          else
+            echo "::warning::无数据产物变化"
+          fi
+
+      - name: 提交重建后的数据产物
+        run: |
+          git config user.name "haoli-ci"
+          git config user.email "haoli-ci@users.noreply.github.com"
+          git add -A
+          if ! git diff --cached --quiet; then
+            git commit -m "data: 强制重建（${{ github.event.inputs.reason }}）· $(date +%F)"
+            git push origin main
+          fi
