@@ -38,7 +38,6 @@ from cn_official import CN_SOURCE, CN_OFFICIAL, CN_WORKDAYS  # noqa: E402
 import taxonomy as tax  # noqa: E402  固定渠道 / 正交分类 / 安全红线 / 生成期校验
 import curated  # noqa: E402  中国官方纪念日策展库（逐条带 A 级来源）
 import conferences  # noqa: E402  世界级 / 国家级会议与活动策展库（S1–S8 官方源）
-import astronomy  # noqa: E402  天象策展库（NASA 日月食 + IMO 流星雨，逐条带来源）
 import foreign_observances  # noqa: E402  外国 / 地区节日手工核源库（不进中国日历）
 import shortnames  # noqa: E402  卡片展示短名（v1.55 双栏流水卡用，一行 12 字上限）
 import build_state  # noqa: E402  v1.67 版本自动推导 + 幂等写入
@@ -783,12 +782,8 @@ def build_year(y: int) -> tuple[dict, dict]:
     if fo_hits:
         raise RuntimeError(f"[{y}] 外国手工核源层内容红线命中：{fo_hits}")
 
-    # 天象（日食 / 流星雨）：不再单出专题卡，但条目保留在全球大全 / App 池里。
-    # v2 (2026-12-08) 起改读 astronomy.py 策展源：逐条带 NASA / IMO 官方 URL 与
-    # 核验日期，之前的手写 _source/astronomy-{y}.ics 已废弃（象限仪日期就写错过）。
-    # 缺失年份跳过；来源串走既有「官方来源：」约定，网页自动出可点链接。
-    for a_date, a_name, a_desc in astronomy.rows_for(y):
-        glob.append(one(D.fromisoformat(a_date), a_name, a_desc))
+    # 天象不收入：日食/流星雨是「时刻 + 地点」事件，本日历按天粒度，
+    # 无法给出观测时刻与可见区域，硬收会误导（见 2026-12-08 决策）。
 
     stats["global"] = write_ics(
         os.path.join(out_ics, f"global-{y}.ics"),
@@ -1081,7 +1076,7 @@ def build_year(y: int) -> tuple[dict, dict]:
 
 
 def parse_ics(path: str) -> list[Ev]:
-    """读回已有的专题 ics（宗教 / 天象），只做重排与 UID 重编号。"""
+    """读回已有的专题 ics（宗教 / 会议与活动），只做重排与 UID 重编号。"""
     raw = open(path, encoding="utf-8", errors="replace").read().replace("\r\n", "\n")
     out = []
     for block in re.findall(r"BEGIN:VEVENT(.*?)END:VEVENT", raw, re.S):
