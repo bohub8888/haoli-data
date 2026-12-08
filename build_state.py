@@ -28,6 +28,7 @@ import re
 # 参与指纹的数据定义文件。刻意不含 build.py：改构建逻辑不该抬数据版本。
 SOURCE_FILES = (
     "observances.py", "curated.py", "conferences.py", "taxonomy.py",
+    "astronomy.py", "foreign_observances.py",
     "holiday_i18n.py", "holiday_canon.py", "shortnames.py", "cn_official.py",
 )
 

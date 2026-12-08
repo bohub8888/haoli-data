@@ -1,0 +1,47 @@
+name: 天象源年度核对（NASA / IMO）
+
+# 目的：每年 11 月抓下一年 NASA 日月食表 + IMO 流星雨日历，
+# 与 astronomy.py 策展源比对；有差异只推通知给 Bo 人工核，机器不改源表。
+# 天文数据一年一变，且「收不收」有主观准入规则，不适合自动入库。
+# 为什么 11 月：IMO 年度日历通常 10–11 月出，NASA 年度表更早；
+# 彼时下一年窗口即将开启（rollover 每月 1 日跑），正好来得及核。
+on:
+  schedule:
+    - cron: "0 5 1 11 *"     # 每年 11 月 1 日 13:00 北京时间
+  workflow_dispatch:          # 手动触发（调试 / 临时核对）
+
+permissions:
+  contents: read
+
+jobs:
+  watch-astronomy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      TZ: Asia/Shanghai
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: 安装依赖
+        run: |
+          pip install -r requirements.txt
+          pip install pypdf
+
+      - name: 解析器单测
+        run: python watch_astronomy.py --self-test
+
+      - name: 核对 → 去重 → 通知
+        env:
+          MAIL_USER: ${{ secrets.MAIL_USER }}
+          MAIL_PASS: ${{ secrets.MAIL_PASS }}
+          MAIL_TO: ${{ secrets.MAIL_TO }}
+          SCT_SENDKEY: ${{ secrets.SCT_SENDKEY }}
+          PUSHPLUS_TOKEN: ${{ secrets.PUSHPLUS_TOKEN }}
+        run: python watch_astronomy.py

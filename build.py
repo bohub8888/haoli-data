@@ -38,6 +38,8 @@ from cn_official import CN_SOURCE, CN_OFFICIAL, CN_WORKDAYS  # noqa: E402
 import taxonomy as tax  # noqa: E402  固定渠道 / 正交分类 / 安全红线 / 生成期校验
 import curated  # noqa: E402  中国官方纪念日策展库（逐条带 A 级来源）
 import conferences  # noqa: E402  世界级 / 国家级会议与活动策展库（S1–S8 官方源）
+import astronomy  # noqa: E402  天象策展库（NASA 日月食 + IMO 流星雨，逐条带来源）
+import foreign_observances  # noqa: E402  外国 / 地区节日手工核源库（不进中国日历）
 import shortnames  # noqa: E402  卡片展示短名（v1.55 双栏流水卡用，一行 12 字上限）
 import build_state  # noqa: E402  v1.67 版本自动推导 + 幂等写入
 import site_config  # noqa: E402  v1.67 站点地址单一配置点
@@ -769,6 +771,25 @@ def build_year(y: int) -> tuple[dict, dict]:
     if conf_hits:
         raise RuntimeError(f"[{y}] 会议 / 展会层内容红线命中：{conf_hits}")
 
+    # 外国 / 地区重要节日手工核源层（foreign_observances.py，A 级官方源逐条核过）。
+    # 与会议层同构：只并全球池（all/widget/events/global ICS），不进中国日历。
+    # 这里在红线过滤之后追加，因此下方单独扫一次内容红线，保证三端口径一致。
+    fo_rows = foreign_observances.for_year(y)
+    fo_index = {f["name"]: f for f in fo_rows}
+    for f in fo_rows:
+        glob.append(one(D.fromisoformat(f["date"]), f["name"],
+                        f["desc"] + "\n官方来源：" + f"{f['source']}（{f['url']}）"))
+    fo_hits = [f["name"] for f in fo_rows if tax.content_reason(f["name"])]
+    if fo_hits:
+        raise RuntimeError(f"[{y}] 外国手工核源层内容红线命中：{fo_hits}")
+
+    # 天象（日食 / 流星雨）：不再单出专题卡，但条目保留在全球大全 / App 池里。
+    # v2 (2026-12-08) 起改读 astronomy.py 策展源：逐条带 NASA / IMO 官方 URL 与
+    # 核验日期，之前的手写 _source/astronomy-{y}.ics 已废弃（象限仪日期就写错过）。
+    # 缺失年份跳过；来源串走既有「官方来源：」约定，网页自动出可点链接。
+    for a_date, a_name, a_desc in astronomy.rows_for(y):
+        glob.append(one(D.fromisoformat(a_date), a_name, a_desc))
+
     stats["global"] = write_ics(
         os.path.join(out_ics, f"global-{y}.ics"),
         f"蚝历 · 全球节假日（{y}）",
@@ -779,20 +800,31 @@ def build_year(y: int) -> tuple[dict, dict]:
         f"同一天同一节日合并为一条，描述内列出国家和地区",
     )
 
-    # 专题（宗教 / 天象）：每年的源文件放在 _source/ 下，逐年维护。
-    # 没有源文件的年份不产出、页面也不显示该卡片 —— 宁可少一张，不猜日期。
-    # 这些条目同时并进「全量池」：网页上能单独订阅的日历，App 小组件也该看得到。
+    # 专题（宗教 / 会议与活动）：宗教的源文件放 _source/ 逐年维护；
+    # 会议与活动直接取 conferences.py 策展库（S1–S8 官方源逐条核源 + CI 自动核会期），
+    # 不再手工维护 _source/world-events-*.ics。两条专题都单独出 ICS 供选择性订阅。
+    # key「world-events」保持不变 —— 老订户 webcal://.../ics/world-events.ics 地址不变，
+    # 内容由天象平滑换成会议，无需重新订阅。
     topic_rows: list[dict] = []
     for key, cal, note in (
         ("religion", "全球宗教节日", "开斋节、宰牲节、复活节、佛诞等跨宗教节日"),
-        ("world-events", "天象与赛事", "日食、月食、流星雨与大型赛事"),
+        ("world-events", "会议与活动", "APEC · G20 · 进博会 · 世界杯等官方核源会议展会赛事"),
     ):
-        src_path = os.path.join(BASE, "_source", f"{key}-{y}.ics")
-        if os.path.exists(src_path):
+        if key == "world-events":
+            # 与全球大包同源：同一条会议只在开幕日落 1 条；展会与赛事同样在内。
+            evs = [one(D.fromisoformat(c["date"]), conferences.display(c),
+                       c["public"] + "\n官方来源：" + f"{c['source']}（{c['url']}）")
+                   for c in conf_rows]
+        else:
+            src_path = os.path.join(BASE, "_source", f"{key}-{y}.ics")
+            if not os.path.exists(src_path):
+                continue
             evs = parse_ics(src_path)
-            stats[key] = write_ics(os.path.join(out_ics, f"{key}-{y}.ics"),
-                                   f"蚝历 · {cal}（{y}）", evs, key[:3], y, f"{cal}（{y}）：{note}")
-            meta[key] = {"zh": cal, "note": note, "region": "专题"}
+        stats[key] = write_ics(os.path.join(out_ics, f"{key}-{y}.ics"),
+                               f"蚝历 · {cal}（{y}）", evs, key[:3], y, f"{cal}（{y}）：{note}")
+        meta[key] = {"zh": cal, "note": note, "region": "专题"}
+        if key != "world-events":
+            # 会议条目本来就在 glob→day_rows 里，不再并一次，避免同日重复。
             for e in evs:
                 d = e.start
                 while d < e.end:
@@ -870,14 +902,15 @@ def build_year(y: int) -> tuple[dict, dict]:
     # 按策展库精确匹配直接挂 C5 / conference 元数据，来源等级沿用每条核源结果。
     conf_index = {conferences.display(c): c for c in conf_rows}
     def geo_rank(m: dict, name: str) -> int:
-        """地域档位：中国 0 / 美国 1 / 国际 2 / 其他 3（网站月视图 g 字段排序用）。
+        """地域档位：中国 0 / 美国 1 / 国际 2 / 宗教 3 / 其他 4（网站月视图 g 字段排序用）。
 
-        v1.75 档位调整（用户 2026-11-26 定）：中国仍最高，美国提前到第二档，
-        世界（国际日/宗教/天象）第三，其他国家第四。v1.71 显示名去前缀后，
-        字符串里不再有「中国 · 」可解析，改由 meta.scope 推：cn / cn-region→0、
-        world→2、foreign→3；美国按名称前缀「美国」识别（holidays 库地区名唯一，
-        不会撞车）。会议/展会仍写成「会议 · 」形式（App isActivityName 依赖），
-        沿用名称里的地域线索分同口径四档。
+        v2.2 档位调整（用户 2026-12-06 定）：宗教从「国际/世界」里单独拆出，
+        排在国际之后、其他国家之前。旧口径 world 一锅端→2，导致光明节与
+        国际山岳日同档、同档按数据原序排，光明节恰好在前，看起来像「国际
+        掉到宗教后面」。现在宗教（kind=religious）固定第 3 档，foreign→4。
+        v1.71 显示名去前缀后不再有「中国 · 」可解析，改由 meta 推：
+        cn / cn-region→0、world→2、foreign→4；美国按名称前缀识别。
+        会议/展会仍写成「会议 · 」形式，沿用名称地域线索分同口径五档。
         """
         if m["kind"] == "conference":
             body = name.split(" · ", 1)[1] if " · " in name else name
@@ -885,13 +918,15 @@ def build_year(y: int) -> tuple[dict, dict]:
                 return 0
             if any(k in body for k in ("世界", "国际", "全球")):
                 return 2
-            return 3
+            return 4
         head = name.split(" · ", 1)[0].strip()
         if head.startswith("中国"):   # 中国内地 + 中国港澳台
             return 0
         if head == "美国":
             return 1
-        return {"cn": 0, "cn-region": 0, "world": 2}.get(m["scope"], 3)
+        if m["kind"] == "religious":   # 宗教专题：国际之后、其他国家之前
+            return 3
+        return {"cn": 0, "cn-region": 0, "world": 2}.get(m["scope"], 4)
 
     records: list[dict] = []
     day_notes: dict[str, dict] = {}       # v1.66：widget_name 全名 → 解释 + 官方来源
@@ -901,6 +936,11 @@ def build_year(y: int) -> tuple[dict, dict]:
             c = conf_index[t]
             m = tax.meta("conference", c["scope"], "C5", c["source"], c["url"],
                          c["grade"], verified=conferences.VERIFIED)
+        elif t in fo_index:
+            # 手工核源的外国 / 地区日：按精确名单挂 A 级来源，不走 classify。
+            f = fo_index[t]
+            m = tax.meta(f["kind"], f["scope"], "C4", f["source"], f["url"],
+                         f["grade"], verified="2026-11-30")
         else:
             m = tax.classify(t, obs_index=obs_index, country_names=country_names,
                              lunar_names=lunar_names, term_names=term_names,
@@ -998,7 +1038,7 @@ def build_year(y: int) -> tuple[dict, dict]:
 
     widget_days = {k: [x[3] for x in sorted(items, key=lambda x: (x[0], x[1], x[2], x[3]))]
                    for k, items in widget_tmp.items()}
-    # v1.71：全量池同口径排序（活动垫底 → 中国 → 美国 → 国际 → 其他，组内按名）
+    # v1.71：全量池同口径排序（活动垫底 → 中国 → 美国 → 国际 → 宗教 → 其他，组内按名）
     all_days = {k2: [x[2] for x in sorted(v2)] for k2, v2 in all_days.items()}
 
     def payload(scope: str, days: dict[str, list[str]], notes=None) -> str:
@@ -1213,7 +1253,7 @@ def write_countries_json(stats: dict, meta: dict, window: list[int]) -> None:
 
     topics = [item(k, meta[k]["zh"], tip) for k, tip in
               (("religion", "开斋节 · 宰牲节 · 复活节 · 佛诞"),
-               ("world-events", "日食 · 月食 · 流星雨 · 大赛")) if k in stats]
+               ("world-events", "会议 · 展会 · 赛事 · 论坛")) if k in stats]
     if topics:
         groups.append({"title": "专题", "items": topics})
 
@@ -1252,7 +1292,7 @@ def render_site(all_stats: dict[int, dict], metas: dict) -> None:
     sections: list[str] = []
     topic_cards = []
     for key, tip in (("religion", "开斋节 · 宰牲节 · 复活节 · 佛诞"),
-                     ("world-events", "日食 · 月食 · 流星雨 · 大赛")):
+                     ("world-events", "会议 · 展会 · 赛事 · 论坛")):
         if key in stats:
             topic_cards.append(card_html(meta[key]["zh"], tip, stats[key], f"{key}.ics",
                                          webcal=webcal, sub_name=key))
