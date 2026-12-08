@@ -75,7 +75,9 @@
     "south-america": 59,
     "oceania": 14,
     "africa": 50,
-    "global": 806
+    "global": 806,
+    "religion": 15,
+    "world-events": 66
   },
   "2027": {
     "china": 320,
@@ -153,8 +155,8 @@
     "south-america": 57,
     "oceania": 17,
     "africa": 57,
-    "global": 784,
+    "global": 789,
     "religion": 15,
-    "world-events": 9
+    "world-events": 45
   }
 }
