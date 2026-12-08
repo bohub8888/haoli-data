@@ -1,0 +1,1060 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2026–2027 节假日日历 · 放假安排与调休 · 一键导入手机日历 | 蚝历</title>
+<meta name="description" content="2026 年放假安排：元旦 1 月 1 日至3 日共 3 天，春节 2 月 15 日至23 日共 9 天，清明节 4 月 4 日至6 日共 3 天，劳动节 5 月 1 日至5 日共 5 天，端午节 6 月 19 日至21 日共 3 天，中秋节 9 月 25 日至27 日共 3 天，国庆节 10 月 1 日至7 日共 7 天。提供中国及全球 62 国节假日 .ics 日历，点一下就能导入 iPhone、安卓、Outlook 的日历。">
+<meta name="keywords" content="2026年节假日,2026放假安排,2026春节放假,2026国庆,调休,ics日历,导入手机日历,节假日日历">
+<link rel="canonical" href="https://oyster111.top/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="2026–2027 节假日日历 · 放假安排与调休">
+<meta property="og:description" content="中国 + 全球 62 国节假日，点击按钮就能导入你的手机日历。">
+<meta property="og:url" content="https://oyster111.top/">
+<link rel="icon" href="oyster-logo.png">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",sans-serif;background:#f5f5f7;color:#1d1d1f;line-height:1.6;-webkit-font-smoothing:antialiased}
+.wrap{max-width:520px;margin:0 auto;padding:0 16px 40px}
+/* 顶部两卡：蚝历 / 北京尾号限行，等宽并排（Bo 12-03：下掉蚝历办公） */
+.apps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:16px 0 14px}
+.apps .hero-banner{gap:7px;padding:9px 10px 9px 8px;min-width:0;border-radius:12px}
+.apps .hero-banner .hb-icon{width:28px;height:28px;border-radius:8px}
+.apps .hero-banner .hb-text{min-width:0;flex:1 1 0}
+.apps .hero-banner .hb-text b{font-size:12px;line-height:1.25;overflow:hidden;text-overflow:ellipsis}
+.apps .hero-banner .hb-text small{font-size:10px;line-height:1.3;margin-top:2px;overflow:hidden;text-overflow:ellipsis}
+/* 三卡都是 App：标签与版本号冗余，隐藏（结构保留，发版脚本仍按 hb-tag→hb-ver 正则改版本号） */
+.apps .hero-banner .hb-tag{display:none}
+.apps .hero-banner .hb-ver{display:none}
+.apps .hb-sq{box-shadow:0 0 0 1px #e4e4ec;background:#fff}
+
+/* 年份切换：上一年在左，下一年在右 */
+.yearnav{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;min-height:26px}
+.yearnav .yn{display:inline-flex;align-items:center;gap:2px;font-size:12.5px;font-weight:600;color:#6e6e73;background:#fff;border:1px solid #eaeaef;border-radius:999px;padding:4px 11px;text-decoration:none;transition:color .15s,border-color .15s,transform .15s;font-variant-numeric:tabular-nums}
+.yearnav .yn:hover{color:#ff6b35;border-color:#ffd6c6;transform:translateY(-1px)}
+
+/* hero：标题 + 描述（App 入口已提到顶部三卡） */
+.hero{display:flex;align-items:center;gap:10px 12px;flex-wrap:wrap}
+.hero-main{flex:1 1 0;min-width:0}
+.hero h1{display:flex;align-items:center;gap:10px;font-size:22px;font-weight:800;letter-spacing:-0.02em;margin-bottom:3px;line-height:1.15}
+.hero h1 img{width:40px;height:40px;border-radius:10px;flex:0 0 auto;display:block}
+.hero p{font-size:12.5px;color:#6e6e73;line-height:1.5}
+.hero p .nw{white-space:nowrap}
+.hero-banner{flex:0 0 auto;display:flex;align-items:center;gap:8px;background:#fff;border-radius:12px;padding:8px 12px 8px 8px;text-decoration:none;color:inherit;box-shadow:0 1px 3px rgba(0,0,0,.06);border:1px solid #eaeaef;transition:transform .15s,box-shadow .15s}
+.hero-banner:hover{transform:translateY(-1px);box-shadow:0 4px 12px rgba(0,0,0,.09)}
+.hero-banner .hb-icon{width:32px;height:32px;border-radius:8px;flex:0 0 auto;display:block}
+.hero-banner .hb-text{display:flex;flex-direction:column;line-height:1.25}
+.hero-banner .hb-text b{font-size:12px;font-weight:700;white-space:nowrap}
+.hero-banner .hb-text small{font-size:10px;color:#8e8e93;white-space:nowrap}
+.hero-banner .hb-tag{font-size:9px;font-weight:700;color:#ff6b35;background:#fff1eb;border-radius:4px;padding:1px 4px;margin-left:2px}
+.hero-banner .hb-ver{font-size:9px;font-weight:600;color:#8e8e93;margin-left:4px;font-variant-numeric:tabular-nums}
+
+.section{margin-top:22px}
+.section-title{font-size:12px;font-weight:600;color:#8e8e93;letter-spacing:0.06em;margin-bottom:8px;padding-left:4px}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.card{background:#fff;border-radius:12px;padding:12px;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+.card-head{display:flex;justify-content:space-between;align-items:baseline;gap:4px;margin-bottom:2px}
+.card h3{font-size:14px;font-weight:600}
+.card .count{font-size:11px;color:#8e8e93;font-variant-numeric:tabular-nums;white-space:nowrap}
+.card p{font-size:12px;color:#6e6e73;margin-bottom:8px;line-height:1.4}
+.btn{display:block;width:100%;padding:8px;text-align:center;border-radius:8px;text-decoration:none;font-size:13px;font-weight:600;border:none;cursor:pointer;transition:opacity .15s}
+.btn:active{opacity:.8}
+.btn.primary{background:#ff6b35;color:#fff}
+.btn.secondary{background:#f0f0f5;color:#1d1d1f}
+.sub{display:block;margin-top:6px;text-align:center;font-size:11.5px;color:#ff6b35;text-decoration:none;font-weight:600}
+.subrow{display:flex;justify-content:center;align-items:center;gap:11px;margin-top:6px}
+.subrow .sub{margin:0}
+.cpy{background:none;border:none;padding:0;font-family:inherit;font-size:11.5px;color:#8e8e93;cursor:pointer}
+.cpy:active{opacity:.6}
+.cpy.done{color:#34c759}
+.sub:active{opacity:.7}
+.sub::after{content:" ›"}
+.hint{font-size:11.5px;color:#8e8e93;line-height:1.6;margin:-2px 0 0 4px}
+.hint b{color:#6e6e73;font-weight:600}
+.badge{display:inline-block;background:#ff6b35;color:#fff;font-size:10px;padding:1px 7px;border-radius:4px;margin-left:6px;vertical-align:middle;font-weight:600}
+.panel{background:#fff;border-radius:14px;padding:16px;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+.panel p{font-size:14px;color:#48484a;margin-bottom:6px}
+.panel p:last-child{margin-bottom:0}
+.panel strong{color:#1d1d1f}
+.panel ol,.panel ul{padding-left:20px;font-size:14px;color:#48484a}
+.panel li{margin-bottom:6px}
+.panel code{background:#f0f0f5;border-radius:4px;padding:1px 5px;font-size:12px}
+.faq details{border-top:1px solid #eee;padding:10px 0}
+.faq details:first-of-type{border-top:none}
+.faq summary{font-size:14px;font-weight:600;cursor:pointer;list-style:none}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::before{content:"＋ ";color:#ff6b35}
+.faq details[open] summary::before{content:"－ "}
+.faq p{font-size:13px;color:#6e6e73;margin-top:6px;padding-left:16px}
+.footer{margin-top:40px;text-align:center;padding-top:22px;border-top:1px solid #e5e5ea}.footer .tiny{font-size:11px;color:#8a8a92;max-width:560px;margin:8px auto 0;line-height:1.6}
+.footer .logo{display:flex;align-items:center;justify-content:center;gap:6px;margin-bottom:8px}
+.footer .logo img{width:22px;height:22px;border-radius:5px}
+.footer .logo-text{font-size:15px;font-weight:800}
+.footer .logo-text span{color:#ff6b35}
+.footer p{font-size:12px;color:#8e8e93;margin-bottom:4px}
+.footer a{color:#8e8e93;text-decoration:none}
+.footer a:hover{color:#ff6b35}
+.footer .guide-links{font-size:11.5px;color:#8a8a92;margin-top:8px;line-height:1.9}
+.footer .guide-links a{color:#ff6b35}
+.contact{background:#fff;border-radius:14px;padding:16px;box-shadow:0 1px 3px rgba(0,0,0,.05);display:flex;align-items:center;gap:16px}
+.contact img{width:118px;height:118px;border-radius:10px;flex:0 0 auto;display:block}
+.contact .c-text{min-width:0;flex:1}
+.contact .c-name{font-size:16px;font-weight:700;line-height:1.3}
+.contact .c-name small{font-size:11px;font-weight:600;color:#8e8e93;margin-left:6px}
+.contact .c-sub{font-size:12.5px;color:#6e6e73;margin-top:3px}
+.contact .c-tip{font-size:11.5px;color:#8e8e93;margin-top:7px;line-height:1.65}
+.contact .c-tip b{color:#ff6b35;font-weight:600}
+
+/* 月视图：仿三星日历的月份网格 */
+.mcal{padding:14px}
+.mhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.mtitle{font-size:15px;font-weight:700;font-variant-numeric:tabular-nums}
+.mnav{width:32px;height:32px;border-radius:9px;border:1px solid #eaeaef;background:#fff;font-size:16px;line-height:1;color:#6e6e73;cursor:pointer;transition:color .15s,border-color .15s}
+.mnav:hover{color:#ff6b35;border-color:#ffd6c6}
+.mnav:disabled{opacity:.3;cursor:default}
+.mgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
+.mweek span{text-align:center;font-size:10.5px;color:#8e8e93;padding:4px 0;font-weight:600}
+.mday{min-height:54px;border-radius:9px;padding:3px 2px;background:#fafafc;text-align:center;overflow:hidden;cursor:pointer;transition:background .15s}
+.mday:hover{background:#fff1eb}
+.mday.out{opacity:.35}
+.mday .num{display:inline-block;min-width:20px;height:20px;line-height:20px;border-radius:10px;font-size:12px;font-variant-numeric:tabular-nums}
+.mday.today .num{background:#ff6b35;color:#fff;font-weight:700}
+.mday.sat .num{color:#4a90e2}
+.mday.sun .num{color:#e04848}
+.mlun{display:block;font-size:10px;line-height:1.25;color:#8e8e93;margin-top:1px;white-space:nowrap;overflow:hidden}
+.mday.today .mlun{color:#e07040}
+.mev{display:block;font-size:9px;line-height:1.35;color:#c0392b;background:#fff1eb;border-radius:3px;padding:0 3px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left}
+.mday .more{font-size:9px;color:#8e8e93;display:block;text-align:left;padding-left:3px}
+.mtip{font-size:11.5px;color:#8e8e93;margin:10px 0 0 4px}
+.mtip b{color:#6e6e73}
+
+/* 点某一天弹出的底部抽屉（模拟手机日历的当日详情） */
+.msheet{position:fixed;inset:0;background:rgba(0,0,0,.35);display:none;z-index:50}
+.msheet.open{display:block}
+.msheet .sheet{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:16px 16px 0 0;padding:16px 16px 28px;max-height:72vh;overflow:auto;box-shadow:0 -8px 30px rgba(0,0,0,.15)}
+.msheet .grab{width:36px;height:4px;border-radius:2px;background:#e0e0e5;margin:0 auto 12px}
+.msheet h4{font-size:16px;font-weight:700;margin-bottom:2px}
+.msheet .msub{font-size:12px;color:#8e8e93;margin-bottom:8px}
+.msheet .mclose{position:absolute;top:12px;right:14px;border:none;background:#f0f0f5;width:28px;height:28px;border-radius:14px;font-size:14px;color:#6e6e73;cursor:pointer}
+.mitem{border-top:1px solid #f0f0f2;padding:9px 0}
+.mitem .mcat{display:inline-block;font-style:normal;font-size:10.5px;line-height:1;color:#ff6b35;background:#fff2ec;border:1px solid #ffd9c9;border-radius:4px;padding:3px 6px;margin:0 6px 4px 0;vertical-align:1px}
+.mitem b{font-size:13.5px;display:inline}
+.mitem span{font-size:11.5px;color:#8e8e93;line-height:1.55;display:block;margin-top:2px}
+.mitem a{font-size:11.5px;color:#3E82DB;text-decoration:none;display:inline-block;margin-top:6px}
+.mitem a:hover{text-decoration:underline}
+
+@media (max-width:460px){
+  /* 窄屏：两列保持不变，卡片略收紧 */
+  .apps{gap:6px;margin:12px 0 12px}
+  .apps .hero-banner{padding:8px 10px 8px 8px}
+}
+@media (max-width:400px){
+  .hero h1{font-size:18px;gap:8px}
+  .hero h1 img{width:34px;height:34px;border-radius:9px}
+  .hero-banner{padding:6px 9px 6px 6px;gap:6px}
+  .hero-banner .hb-icon{width:26px;height:26px;border-radius:7px}
+  .hero-banner .hb-text b{font-size:11px}
+  .hero-banner .hb-text small{font-size:9.5px}
+  .hero-banner .hb-tag{font-size:8px;padding:0 3px}
+  .hero-banner .hb-ver{font-size:8px;margin-left:3px}
+}
+</style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://oyster111.top/#website",
+      "name": "蚝历",
+      "alternateName": "蚝历 · 节假日纪念日日历大全",
+      "url": "https://oyster111.top/",
+      "inLanguage": "zh-CN",
+      "description": "2026–2027 中国与全球 62 个国家/地区的节假日、纪念日、节气与农历节日日历，可一键导入手机与电脑日历。"
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://oyster111.top/#app",
+      "name": "蚝历",
+      "applicationCategory": "UtilitiesApplication",
+      "applicationSubCategory": "日历",
+      "operatingSystem": "Android",
+      "inLanguage": "zh-CN",
+      "url": "https://oyster111.top/",
+      "description": "2026–2027 中国及全球 62 个国家/地区的节假日与纪念日，一键导入系统日历并生成独立日历节点；三种桌面小组件；订阅地址常青，跨年自动更新。无广告、无账号、无第三方统计。",
+      "featureList": [
+        "收录 62 个国家/地区的节假日与纪念日",
+        "导入后生成独立日历节点，不与自有日程混排",
+        "中国数据精确到放假安排与调休补班",
+        "2×1 / 2×2 / 4×2 三种桌面小组件",
+        ".ics 订阅地址不带年份，跨年自动更新",
+        "无广告、无需登录、无第三方统计"
+      ],
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "CNY"
+      },
+      "isAccessibleForFree": true
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- 顶部两卡：蚝历 / 北京尾号限行（Bo 12-03：下掉蚝历办公） -->
+  <div class="apps">
+    <a class="hero-banner" id="app" href="https://oyster111.top/download/haoli.html">
+      <img class="hb-icon" src="oyster-logo.png" alt="蚝历">
+      <span class="hb-text">
+        <b>蚝历<span class="hb-tag">App</span><span class="hb-ver">v2.0.7</span></b>
+        <small>桌面小组件 · 929 KB</small>
+      </span>
+    </a>
+    <a class="hero-banner" href="https://oyster111.top/download/bjwh.html">
+      <img class="hb-icon hb-sq" src="/download/bjwh-app-icon.webp" alt="">
+      <span class="hb-text">
+        <b>北京尾号限行<span class="hb-tag">App</span><span class="hb-ver">v4.0</span></b>
+        <small>查明天限几号 →</small>
+      </span>
+    </a>
+  </div>
+
+  <div class="hero">
+    <div class="hero-main">
+      <h1><img src="oyster-logo.png" alt="蚝历日历">蚝历日历</h1>
+      <p><span class="nw">节假日纪念日日历大全。</span><wbr>2026–2027 节假日日历<span class="nw">订阅</span><wbr>和导入<span class="nw">手机电脑</span>。<wbr><span class="nw">中国 + 全球 62 国。</span></p>
+    </div>
+  </div>
+
+  <!-- 月视图：仿三星日历的月份网格，全球合并数据，点某天看当日全部节日 -->
+  <div class="section" id="monthview">
+    <div class="section-title">月视图 · 每天的节日一目了然</div>
+    <div class="panel mcal">
+      <div class="mhead">
+        <button type="button" id="mPrev" class="mnav" aria-label="上个月">‹</button>
+        <div class="mtitle" id="mTitle">加载中…</div>
+        <button type="button" id="mNext" class="mnav" aria-label="下个月">›</button>
+      </div>
+      <div class="mgrid mweek"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span class="sat">六</span><span class="sun">日</span></div>
+      <div class="mgrid" id="mGrid"></div>
+      <p class="mtip"><b>橙圈</b>是今天 · 数字下方是农历（放不下自动收成两字）· 点任意一天看当天全部节日（含国家/地区明细）</p>
+    </div>
+  </div>
+
+  <p class="hint"><b>导入</b>＝一次性快照（覆盖 2026–2027 全部年度，数据更新后再点一次就是刷新）；<b>订阅</b>＝自动更新，以后我改数据你手机上跟着变。订阅在 iPhone / iPad / Mac / Outlook 上直接生效，安卓推荐直接装「蚝历 App」一键导入。</p>
+
+  <!-- 中国：主推 -->
+  <div class="section">
+    <div class="section-title">中国</div>
+    <div class="cards">
+      <div class="card" style="grid-column:1/-1">
+        <div class="card-head">
+          <h3>中国节假日 · 2026–2027 <span class="badge">推荐</span></h3>
+          <span class="count">643 条</span>
+        </div>
+        <p>法定假日 + 调休上班 + 24 节气 + 农历传统节日 + 纪念日</p>
+        <a class="btn primary" href="ics/china.ics" download>点击导入手机日历</a>
+        <div class="subrow"><a class="sub" href="webcal://oyster111.top/ics/china.ics">订阅 · 自动更新</a><button type="button" class="cpy" data-copy="https://oyster111.top/ics/china.ics">复制地址</button></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>中国香港</h3><span class="count">34 条</span></div>
+        <p>公众假期</p>
+        <a class="btn secondary" href="ics/hk.ics" download>导入手机日历</a>
+        <div class="subrow"><a class="sub" href="webcal://oyster111.top/ics/hk.ics">订阅 · 自动更新</a><button type="button" class="cpy" data-copy="https://oyster111.top/ics/hk.ics">复制地址</button></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>中国澳门</h3><span class="count">52 条</span></div>
+        <p>公众假期与补假</p>
+        <a class="btn secondary" href="ics/mo.ics" download>导入手机日历</a>
+        <div class="subrow"><a class="sub" href="webcal://oyster111.top/ics/mo.ics">订阅 · 自动更新</a><button type="button" class="cpy" data-copy="https://oyster111.top/ics/mo.ics">复制地址</button></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>中国台湾</h3><span class="count">22 条</span></div>
+        <p>办公日历表连假</p>
+        <a class="btn secondary" href="ics/tw.ics" download>导入手机日历</a>
+        <div class="subrow"><a class="sub" href="webcal://oyster111.top/ics/tw.ics">订阅 · 自动更新</a><button type="button" class="cpy" data-copy="https://oyster111.top/ics/tw.ics">复制地址</button></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 各地区卡片：由 build.py 按 holiday_i18n.COUNTRIES 生成 -->
+  <div class="section">
+    <div class="section-title">全球 · 一键全导入</div>
+    <div class="cards">
+      <div class="card" style="grid-column:1/-1">
+        <div class="card-head"><h3>全球节假日大全 <span class="badge">推荐</span></h3><span class="count">1592 条</span></div>
+        <p>中国（含 24 节气 · 农历节日 · 纪念日）+ 62 国 + 世界性国际日，同日同节日合并为一条</p>
+        <a class="btn primary" href="ics/global.ics" download>点击导入手机日历</a>
+        <div class="subrow"><a class="sub" href="webcal://oyster111.top/ics/global.ics">订阅 · 自动更新</a><button type="button" class="cpy" data-copy="https://oyster111.top/ics/global.ics">复制地址</button></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>全球宗教节日</h3><span class="count">15 条</span></div>
+        <p>开斋节 · 宰牲节 · 复活节 · 佛诞</p>
+        <a class="btn secondary" href="ics/religion.ics" download>导入手机日历</a>
+        <div class="subrow"><a class="sub" href="webcal://oyster111.top/ics/religion.ics">订阅 · 自动更新</a><button type="button" class="cpy" data-copy="https://oyster111.top/ics/religion.ics">复制地址</button></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>会议与活动</h3><span class="count">112 条</span></div>
+        <p>会议 · 展会 · 赛事 · 论坛</p>
+        <a class="btn secondary" href="ics/world-events.ics" download>导入手机日历</a>
+        <div class="subrow"><a class="sub" href="webcal://oyster111.top/ics/world-events.ics">订阅 · 自动更新</a><button type="button" class="cpy" data-copy="https://oyster111.top/ics/world-events.ics">复制地址</button></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">东亚</div>
+    <div class="cards">
+      <div class="card" style="grid-column:1/-1">
+        <div class="card-head"><h3>东亚合集 <span class="badge">合集</span></h3><span class="count">82 条</span></div>
+        <p>中 · 日 · 韩 · 蒙</p>
+        <a class="btn primary" href="ics/east-asia.ics" download>点击导入手机日历</a>
+        <div class="subrow"><a class="sub" href="webcal://oyster111.top/ics/east-asia.ics">订阅 · 自动更新</a><button type="button" class="cpy" data-copy="https://oyster111.top/ics/east-asia.ics">复制地址</button></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>日本</h3><span class="count">29 条</span></div>
+        <p>祝日与振替休日</p>
+        <a class="btn secondary" href="ics/jp.ics" download>导入手机日历</a>
+        <div class="subrow"><a class="sub" href="webcal://oyster111.top/ics/jp.ics">订阅 · 自动更新</a><button type="button" class="cpy" data-copy="https://oyster111.top/ics/jp.ics">复制地址</button></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>韩国</h3><span class="count">45 条</span></div>
+        <p>公休日与补假</p>
+        <a class="btn secondary" href="ics/korea.ics" download>导入手机日历</a>
+        <div class="subrow"><a class="sub" href="webcal://oyster111.top/ics/korea.ics">订阅 · 自动更新</a><button type="button" class="cpy" data-copy="https://oyster111.top/ics/korea.ics">复制地址</button></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>蒙古</h3><span class="count">32 条</span></div>
+        <p>公共假日</p>
+        <a class="btn secondary" href="ics/mn.ics" download>导入手机日历</a>
+        <div class="subrow"><a class="sub" href="webcal://oyster111.top/ics/mn.ics">订阅 · 自动更新</a><button type="button" class="cpy" data-copy="https://oyster111.top/ics/mn.ics">复制地址</button></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">东南亚</div>
+    <div class="cards">
+      <div class="card" style="grid-column:1/-1">
+        <div class="card-head"><h3>东南亚合集 <span class="badge">合集</span></h3><span class="count">220 条</span></div>
+        <p>新马泰越印尼菲柬老缅文莱</p>
+        <a class="btn primary" href="ics/southeast.ics" download>点击导入手机日历</a>
+        <div class="subrow"><a class="sub" href="webcal://oyster111.top/ics/southeast.ics">订阅 · 自动更新</a><button type="button" class="cpy" data-copy="https://oyster111.top/ics/southeast.ics">复制地址</button></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>新加坡</h3><span class="count">26 条</span></div>
+        <p>公共假日</p>
+        <a class="btn secondary" href="ics/sg.ics" download>导入手机日历</a>
+        <div class="subrow"><a class="sub" href="webcal://oyster111.top/ics/sg.ics">订阅 · 自动更新</a><button type="button" class="cpy" data-copy="https://oyster111.top/ics/sg.ics">复制地址</button></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>马来西亚</h3><span class="count">31 条</span></div>
+        <p>公共假日</p>
+        <a class="btn secondary" href="ics/my.ics" download>导入手机日历</a>
+        <div class="subrow"><a class="sub" href="webcal://oyster111.top/ics/my.ics">订阅 · 自动更新</a><button type="button" class="cpy" data-copy="https://oyster111.top/ics/my.ics">复制地址</button></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>泰国</h3><span class="count">52 条</span></div>
+        <p>佛教节日与公休</p>
+        <a class="btn secondary" href="ics/th.ics" download>导入手机日历</a>
+        <div class="subrow"><a class="sub" href="webcal://oyster111.top/ics/th.ics">订阅 · 自动更新</a><button type="button" class="cpy" data-copy="https://oyster111.top/ics/th.ics">复制地址</button></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>越南</h3><span class="count">29 条</span></div>
+        <p>公共假日</p>
+        <a class="btn secondary" href="ics/vn.ics" download>导入手机日历</a>
+        <div class="subrow"><a class="sub" href="webcal://oyster111.top/ics/vn.ics">订阅 · 自动更新</a><button type="button" class="cpy" data-copy="https://oyster111.top/ics/vn.ics">复制地址</button></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>印度尼西亚</h3><span class="count">35 条</span></div>
+        <p>公共假日</p>
+        <a class="btn secondary" href="ics/id.ics" download>导入手机日历</a>
+        <div class="subrow"><a class="sub" href="webcal://oyster111.top/ics/id.ics">订阅 · 自动更新</a><button type="button" class="cpy" data-copy="https://oyster111.top/ics/id.ics">复制地址</button></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>菲律宾</h3><span class="count">40 条</span></div>
+        <p>法定与特别假日</p>
+        <a class="btn secondary" href="ics/ph.ics" download>导入手机日历</a>
+        <div class="subrow"><a class="sub" href="webcal://oyster111.top/ics/ph.ics">订阅 · 自动更新</a><button type="button" class="cpy" data-copy="https://oyster111.top/ics/ph.ics">复制地址</button></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>柬埔寨</h3><span class="count">44 条</span></div>
+        <p>公共假日</p>
+        <a class="btn secondary" href="ics/kh.ics" download>导入手机日历</a>
+        <div class="subrow"><a class="sub" href="webcal://oyster111.top/ics/kh.ics">订阅 · 自动更新</a><button type="button" class="cpy" data-copy="https://oyster111.top/ics/kh.ics">复制地址</button></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>老挝</h3><span class="count">16 条</span></div>
+        <p>公共假日</p>
+        <a class="btn secondary" href="ics/la.ics" download>导入手机日历</a>
+        <div class="subrow"><a class="sub" href="webcal://oyster111.top/ics/la.ics">订阅 · 自动更新</a><button type="button" class="cpy" data-copy="https://oyster111.top/ics/la.ics">复制地址</button></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>缅甸</h3><span class="count">58 条</span></div>
+        <p>公共假日</p>
+        <a class="btn secondary" href="ics/mm.ics" download>导入手机日历</a>
+        <div class="subrow"><a class="sub" href="webcal://oyster111.top/ics/mm.ics">订阅 · 自动更新</a><button type="button" class="cpy" data-copy="https://oyster111.top/ics/mm.ics">复制地址</button></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>文莱</h3><span class="count">39 条</span></div>
+        <p>公共假日</p>
+        <a class="btn secondary" href="ics/bn.ics" download>导入手机日历</a>
+        <div class="subrow"><a class="sub" href="webcal://oyster111.top/ics/bn.ics">订阅 · 自动更新</a><button type="button" class="cpy" data-copy="https://oyster111.top/ics/bn.ics">复制地址</button></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">南亚 · 中亚</div>
+    <div class="cards">
+      <div class="card" style="grid-column:1/-1">
+        <div class="card-head"><h3>南亚 · 中亚合集 <span class="badge">合集</span></h3><span class="count">150 条</span></div>
+        <p>印巴孟尼</p>
+        <a class="btn primary" href="ics/south-asia.ics" download>点击导入手机日历</a>
+        <div class="subrow"><a class="sub" href="webcal://oyster111.top/ics/south-asia.ics">订阅 · 自动更新</a><button type="button" class="cpy" data-copy="https://oyster111.top/ics/south-asia.ics">复制地址</button></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>印度</h3><span class="count">37 条</span></div>
+        <p>联邦与主要节日</p>
+        <a class="btn secondary" href="ics/india.ics" download>导入手机日历</a>
+        <div class="subrow"><a class="sub" href="webcal://oyster111.top/ics/india.ics">订阅 · 自动更新</a><button type="button" class="cpy" data-copy="https://oyster111.top/ics/india.ics">复制地址</button></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>巴基斯坦</h3><span class="count">31 条</span></div>
+        <p>公共假日</p>
+        <a class="btn secondary" href="ics/pk.ics" download>导入手机日历</a>
+        <div class="subrow"><a class="sub" href="webcal://oyster111.top/ics/pk.ics">订阅 · 自动更新</a><button type="button" class="cpy" data-copy="https://oyster111.top/ics/pk.ics">复制地址</button></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>孟加拉国</h3><span class="count">36 条</span></div>
+        <p>公共假日</p>
+        <a class="btn secondary" href="ics/bd.ics" download>导入手机日历</a>
+        <div class="subrow"><a class="sub" href="webcal://oyster111.top/ics/bd.ics">订阅 · 自动更新</a><button type="button" class="cpy" data-copy="https://oyster111.top/ics/bd.ics">复制地址</button></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>尼泊尔</h3><span class="count">67 条</span></div>
+        <p>公共假日</p>
+        <a class="btn secondary" href="ics/np.ics" download>导入手机日历</a>
+        <div class="subrow"><a class="sub" href="webcal://oyster111.top/ics/np.ics">订阅 · 自动更新</a><button type="button" class="cpy" data-copy="https://oyster111.top/ics/np.ics">复制地址</button></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>哈萨克斯坦</h3><span class="count">38 条</span></div>
+        <p>公共假日</p>
+        <a class="btn secondary" href="ics/kz.ics" download>导入手机日历</a>
+        <div class="subrow"><a class="sub" href="webcal://oyster111.top/ics/kz.ics">订阅 · 自动更新</a><button type="button" class="cpy" data-copy="https://oyster111.top/ics/kz.ics">复制地址</button></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">中东</div>
+    <div class="cards">
+      <div class="card" style="grid-column:1/-1">
+        <div class="card-head"><h3>中东合集 <span class="badge">合集</span></h3><span class="count">74 条</span></div>
+        <p>海湾六国 · 以色列 · 土耳其</p>
+        <a class="btn primary" href="ics/middle-east.ics" download>点击导入手机日历</a>
+        <div class="subrow"><a class="sub" href="webcal://oyster111.top/ics/middle-east.ics">订阅 · 自动更新</a><button type="button" class="cpy" data-copy="https://oyster111.top/ics/middle-east.ics">复制地址</button></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>阿联酋</h3><span class="count">25 条</span></div>
+        <p>公共假日</p>
+        <a class="btn secondary" href="ics/ae.ics" download>导入手机日历</a>
+        <div class="subrow"><a class="sub" href="webcal://oyster111.top/ics/ae.ics">订阅 · 自动更新</a><button type="button" class="cpy" data-copy="https://oyster111.top/ics/ae.ics">复制地址</button></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>沙特阿拉伯</h3><span class="count">25 条</span></div>
+        <p>公共假日</p>
+        <a class="btn secondary" href="ics/sa.ics" download>导入手机日历</a>
+        <div class="subrow"><a class="sub" href="webcal://oyster111.top/ics/sa.ics">订阅 · 自动更新</a><button type="button" class="cpy" data-copy="https://oyster111.top/ics/sa.ics">复制地址</button></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>卡塔尔</h3><span class="count">16 条</span></div>
+        <p>公共假日</p>
+        <a class="btn secondary" href="ics/qa.ics" download>导入手机日历</a>
+        <div class="subrow"><a class="sub" href="webcal://oyster111.top/ics/qa.ics">订阅 · 自动更新</a><button type="button" class="cpy" data-copy="https://oyster111.top/ics/qa.ics">复制地址</button></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>科威特</h3><span class="count">27 条</span></div>
+        <p>公共假日</p>
+        <a class="btn secondary" href="ics/kw.ics" download>导入手机日历</a>
+        <div class="subrow"><a class="sub" href="webcal://oyster111.top/ics/kw.ics">订阅 · 自动更新</a><button type="button" class="cpy" data-copy="https://oyster111.top/ics/kw.ics">复制地址</button></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>以色列</h3><span class="count">18 条</span></div>
+        <p>犹太节日</p>
+        <a class="btn secondary" href="ics/il.ics" download>导入手机日历</a>
+        <div class="subrow"><a class="sub" href="webcal://oyster111.top/ics/il.ics">订阅 · 自动更新</a><button type="button" class="cpy" data-copy="https://oyster111.top/ics/il.ics">复制地址</button></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>土耳其</h3><span class="count">28 条</span></div>
+        <p>公共假日</p>
+        <a class="btn secondary" href="ics/tr.ics" download>导入手机日历</a>
+        <div class="subrow"><a class="sub" href="webcal://oyster111.top/ics/tr.ics">订阅 · 自动更新</a><button type="button" class="cpy" data-copy="https://oyster111.top/ics/tr.ics">复制地址</button></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">欧洲</div>
+    <div class="cards">
+      <div class="card" style="grid-column:1/-1">
+        <div class="card-head"><h3>欧洲合集 <span class="badge">合集</span></h3><span class="count">193 条</span></div>
+        <p>欧盟主要国家 + 英国 · 瑞士 · 俄罗斯</p>
+        <a class="btn primary" href="ics/europe.ics" download>点击导入手机日历</a>
+        <div class="subrow"><a class="sub" href="webcal://oyster111.top/ics/europe.ics">订阅 · 自动更新</a><button type="button" class="cpy" data-copy="https://oyster111.top/ics/europe.ics">复制地址</button></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>英国</h3><span class="count">15 条</span></div>
+        <p>银行假日</p>
+        <a class="btn secondary" href="ics/uk.ics" download>导入手机日历</a>
+        <div class="subrow"><a class="sub" href="webcal://oyster111.top/ics/uk.ics">订阅 · 自动更新</a><button type="button" class="cpy" data-copy="https://oyster111.top/ics/uk.ics">复制地址</button></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>德国</h3><span class="count">18 条</span></div>
+        <p>联邦法定假日</p>
+        <a class="btn secondary" href="ics/de.ics" download>导入手机日历</a>
+        <div class="subrow"><a class="sub" href="webcal://oyster111.top/ics/de.ics">订阅 · 自动更新</a><button type="button" class="cpy" data-copy="https://oyster111.top/ics/de.ics">复制地址</button></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>法国</h3><span class="count">22 条</span></div>
+        <p>公共假日</p>
+        <a class="btn secondary" href="ics/fr.ics" download>导入手机日历</a>
+        <div class="subrow"><a class="sub" href="webcal://oyster111.top/ics/fr.ics">订阅 · 自动更新</a><button type="button" class="cpy" data-copy="https://oyster111.top/ics/fr.ics">复制地址</button></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>意大利</h3><span class="count">28 条</span></div>
+        <p>公共假日</p>
+        <a class="btn secondary" href="ics/it.ics" download>导入手机日历</a>
+        <div class="subrow"><a class="sub" href="webcal://oyster111.top/ics/it.ics">订阅 · 自动更新</a><button type="button" class="cpy" data-copy="https://oyster111.top/ics/it.ics">复制地址</button></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>西班牙</h3><span class="count">17 条</span></div>
+        <p>公共假日</p>
+        <a class="btn secondary" href="ics/es.ics" download>导入手机日历</a>
+        <div class="subrow"><a class="sub" href="webcal://oyster111.top/ics/es.ics">订阅 · 自动更新</a><button type="button" class="cpy" data-copy="https://oyster111.top/ics/es.ics">复制地址</button></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>葡萄牙</h3><span class="count">26 条</span></div>
+        <p>公共假日</p>
+        <a class="btn secondary" href="ics/pt.ics" download>导入手机日历</a>
+        <div class="subrow"><a class="sub" href="webcal://oyster111.top/ics/pt.ics">订阅 · 自动更新</a><button type="button" class="cpy" data-copy="https://oyster111.top/ics/pt.ics">复制地址</button></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>荷兰</h3><span class="count">20 条</span></div>
+        <p>公共假日</p>
+        <a class="btn secondary" href="ics/nl.ics" download>导入手机日历</a>
+        <div class="subrow"><a class="sub" href="webcal://oyster111.top/ics/nl.ics">订阅 · 自动更新</a><button type="button" class="cpy" data-copy="https://oyster111.top/ics/nl.ics">复制地址</button></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>比利时</h3><span class="count">24 条</span></div>
+        <p>公共假日</p>
+        <a class="btn secondary" href="ics/be.ics" download>导入手机日历</a>
+        <div class="subrow"><a class="sub" href="webcal://oyster111.top/ics/be.ics">订阅 · 自动更新</a><button type="button" class="cpy" data-copy="https://oyster111.top/ics/be.ics">复制地址</button></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>瑞士</h3><span class="count">8 条</span></div>
+        <p>联邦法定假日</p>
+        <a class="btn secondary" href="ics/ch.ics" download>导入手机日历</a>
+        <div class="subrow"><a class="sub" href="webcal://oyster111.top/ics/ch.ics">订阅 · 自动更新</a><button type="button" class="cpy" data-copy="https://oyster111.top/ics/ch.ics">复制地址</button></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>奥地利</h3><span class="count">26 条</span></div>
+        <p>公共假日</p>
+        <a class="btn secondary" href="ics/at.ics" download>导入手机日历</a>
+        <div class="subrow"><a class="sub" href="webcal://oyster111.top/ics/at.ics">订阅 · 自动更新</a><button type="button" class="cpy" data-copy="https://oyster111.top/ics/at.ics">复制地址</button></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>瑞典</h3><span class="count">26 条</span></div>
+        <p>公共假日</p>
+        <a class="btn secondary" href="ics/se.ics" download>导入手机日历</a>
+        <div class="subrow"><a class="sub" href="webcal://oyster111.top/ics/se.ics">订阅 · 自动更新</a><button type="button" class="cpy" data-copy="https://oyster111.top/ics/se.ics">复制地址</button></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>挪威</h3><span class="count">24 条</span></div>
+        <p>公共假日</p>
+        <a class="btn secondary" href="ics/no.ics" download>导入手机日历</a>
+        <div class="subrow"><a class="sub" href="webcal://oyster111.top/ics/no.ics">订阅 · 自动更新</a><button type="button" class="cpy" data-copy="https://oyster111.top/ics/no.ics">复制地址</button></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>丹麦</h3><span class="count">20 条</span></div>
+        <p>公共假日</p>
+        <a class="btn secondary" href="ics/dk.ics" download>导入手机日历</a>
+        <div class="subrow"><a class="sub" href="webcal://oyster111.top/ics/dk.ics">订阅 · 自动更新</a><button type="button" class="cpy" data-copy="https://oyster111.top/ics/dk.ics">复制地址</button></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>芬兰</h3><span class="count">30 条</span></div>
+        <p>公共假日</p>
+        <a class="btn secondary" href="ics/fi.ics" download>导入手机日历</a>
+        <div class="subrow"><a class="sub" href="webcal://oyster111.top/ics/fi.ics">订阅 · 自动更新</a><button type="button" class="cpy" data-copy="https://oyster111.top/ics/fi.ics">复制地址</button></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>冰岛</h3><span class="count">28 条</span></div>
+        <p>公共假日</p>
+        <a class="btn secondary" href="ics/is.ics" download>导入手机日历</a>
+        <div class="subrow"><a class="sub" href="webcal://oyster111.top/ics/is.ics">订阅 · 自动更新</a><button type="button" class="cpy" data-copy="https://oyster111.top/ics/is.ics">复制地址</button></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>爱尔兰</h3><span class="count">20 条</span></div>
+        <p>公共假日</p>
+        <a class="btn secondary" href="ics/ie.ics" download>导入手机日历</a>
+        <div class="subrow"><a class="sub" href="webcal://oyster111.top/ics/ie.ics">订阅 · 自动更新</a><button type="button" class="cpy" data-copy="https://oyster111.top/ics/ie.ics">复制地址</button></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>波兰</h3><span class="count">28 条</span></div>
+        <p>公共假日</p>
+        <a class="btn secondary" href="ics/pl.ics" download>导入手机日历</a>
+        <div class="subrow"><a class="sub" href="webcal://oyster111.top/ics/pl.ics">订阅 · 自动更新</a><button type="button" class="cpy" data-copy="https://oyster111.top/ics/pl.ics">复制地址</button></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>捷克</h3><span class="count">28 条</span></div>
+        <p>公共假日</p>
+        <a class="btn secondary" href="ics/cz.ics" download>导入手机日历</a>
+        <div class="subrow"><a class="sub" href="webcal://oyster111.top/ics/cz.ics">订阅 · 自动更新</a><button type="button" class="cpy" data-copy="https://oyster111.top/ics/cz.ics">复制地址</button></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>斯洛伐克</h3><span class="count">24 条</span></div>
+        <p>公共假日</p>
+        <a class="btn secondary" href="ics/sk.ics" download>导入手机日历</a>
+        <div class="subrow"><a class="sub" href="webcal://oyster111.top/ics/sk.ics">订阅 · 自动更新</a><button type="button" class="cpy" data-copy="https://oyster111.top/ics/sk.ics">复制地址</button></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>匈牙利</h3><span class="count">29 条</span></div>
+        <p>公共假日</p>
+        <a class="btn secondary" href="ics/hu.ics" download>导入手机日历</a>
+        <div class="subrow"><a class="sub" href="webcal://oyster111.top/ics/hu.ics">订阅 · 自动更新</a><button type="button" class="cpy" data-copy="https://oyster111.top/ics/hu.ics">复制地址</button></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>罗马尼亚</h3><span class="count">34 条</span></div>
+        <p>公共假日</p>
+        <a class="btn secondary" href="ics/ro.ics" download>导入手机日历</a>
+        <div class="subrow"><a class="sub" href="webcal://oyster111.top/ics/ro.ics">订阅 · 自动更新</a><button type="button" class="cpy" data-copy="https://oyster111.top/ics/ro.ics">复制地址</button></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>希腊</h3><span class="count">25 条</span></div>
+        <p>公共假日</p>
+        <a class="btn secondary" href="ics/gr.ics" download>导入手机日历</a>
+        <div class="subrow"><a class="sub" href="webcal://oyster111.top/ics/gr.ics">订阅 · 自动更新</a><button type="button" class="cpy" data-copy="https://oyster111.top/ics/gr.ics">复制地址</button></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>俄罗斯</h3><span class="count">38 条</span></div>
+        <p>公共假日</p>
+        <a class="btn secondary" href="ics/ru.ics" download>导入手机日历</a>
+        <div class="subrow"><a class="sub" href="webcal://oyster111.top/ics/ru.ics">订阅 · 自动更新</a><button type="button" class="cpy" data-copy="https://oyster111.top/ics/ru.ics">复制地址</button></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">北美</div>
+    <div class="cards">
+      <div class="card" style="grid-column:1/-1">
+        <div class="card-head"><h3>北美合集 <span class="badge">合集</span></h3><span class="count">42 条</span></div>
+        <p>美 · 加 · 墨</p>
+        <a class="btn primary" href="ics/north-america.ics" download>点击导入手机日历</a>
+        <div class="subrow"><a class="sub" href="webcal://oyster111.top/ics/north-america.ics">订阅 · 自动更新</a><button type="button" class="cpy" data-copy="https://oyster111.top/ics/north-america.ics">复制地址</button></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>美国</h3><span class="count">27 条</span></div>
+        <p>联邦假日</p>
+        <a class="btn secondary" href="ics/us.ics" download>导入手机日历</a>
+        <div class="subrow"><a class="sub" href="webcal://oyster111.top/ics/us.ics">订阅 · 自动更新</a><button type="button" class="cpy" data-copy="https://oyster111.top/ics/us.ics">复制地址</button></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>加拿大</h3><span class="count">11 条</span></div>
+        <p>联邦法定假日</p>
+        <a class="btn secondary" href="ics/canada.ics" download>导入手机日历</a>
+        <div class="subrow"><a class="sub" href="webcal://oyster111.top/ics/canada.ics">订阅 · 自动更新</a><button type="button" class="cpy" data-copy="https://oyster111.top/ics/canada.ics">复制地址</button></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>墨西哥</h3><span class="count">14 条</span></div>
+        <p>法定假日</p>
+        <a class="btn secondary" href="ics/mx.ics" download>导入手机日历</a>
+        <div class="subrow"><a class="sub" href="webcal://oyster111.top/ics/mx.ics">订阅 · 自动更新</a><button type="button" class="cpy" data-copy="https://oyster111.top/ics/mx.ics">复制地址</button></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">南美</div>
+    <div class="cards">
+      <div class="card" style="grid-column:1/-1">
+        <div class="card-head"><h3>南美合集 <span class="badge">合集</span></h3><span class="count">116 条</span></div>
+        <p>巴西 · 阿根廷 · 智利 · 哥伦比亚 · 秘鲁</p>
+        <a class="btn primary" href="ics/south-america.ics" download>点击导入手机日历</a>
+        <div class="subrow"><a class="sub" href="webcal://oyster111.top/ics/south-america.ics">订阅 · 自动更新</a><button type="button" class="cpy" data-copy="https://oyster111.top/ics/south-america.ics">复制地址</button></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>巴西</h3><span class="count">20 条</span></div>
+        <p>公共假日</p>
+        <a class="btn secondary" href="ics/br.ics" download>导入手机日历</a>
+        <div class="subrow"><a class="sub" href="webcal://oyster111.top/ics/br.ics">订阅 · 自动更新</a><button type="button" class="cpy" data-copy="https://oyster111.top/ics/br.ics">复制地址</button></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>阿根廷</h3><span class="count">38 条</span></div>
+        <p>公共假日</p>
+        <a class="btn secondary" href="ics/ar.ics" download>导入手机日历</a>
+        <div class="subrow"><a class="sub" href="webcal://oyster111.top/ics/ar.ics">订阅 · 自动更新</a><button type="button" class="cpy" data-copy="https://oyster111.top/ics/ar.ics">复制地址</button></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>智利</h3><span class="count">33 条</span></div>
+        <p>公共假日</p>
+        <a class="btn secondary" href="ics/cl.ics" download>导入手机日历</a>
+        <div class="subrow"><a class="sub" href="webcal://oyster111.top/ics/cl.ics">订阅 · 自动更新</a><button type="button" class="cpy" data-copy="https://oyster111.top/ics/cl.ics">复制地址</button></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>哥伦比亚</h3><span class="count">38 条</span></div>
+        <p>公共假日</p>
+        <a class="btn secondary" href="ics/co.ics" download>导入手机日历</a>
+        <div class="subrow"><a class="sub" href="webcal://oyster111.top/ics/co.ics">订阅 · 自动更新</a><button type="button" class="cpy" data-copy="https://oyster111.top/ics/co.ics">复制地址</button></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>秘鲁</h3><span class="count">34 条</span></div>
+        <p>公共假日</p>
+        <a class="btn secondary" href="ics/pe.ics" download>导入手机日历</a>
+        <div class="subrow"><a class="sub" href="webcal://oyster111.top/ics/pe.ics">订阅 · 自动更新</a><button type="button" class="cpy" data-copy="https://oyster111.top/ics/pe.ics">复制地址</button></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">大洋洲</div>
+    <div class="cards">
+      <div class="card" style="grid-column:1/-1">
+        <div class="card-head"><h3>大洋洲合集 <span class="badge">合集</span></h3><span class="count">31 条</span></div>
+        <p>澳 · 新</p>
+        <a class="btn primary" href="ics/oceania.ics" download>点击导入手机日历</a>
+        <div class="subrow"><a class="sub" href="webcal://oyster111.top/ics/oceania.ics">订阅 · 自动更新</a><button type="button" class="cpy" data-copy="https://oyster111.top/ics/oceania.ics">复制地址</button></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>澳大利亚</h3><span class="count">14 条</span></div>
+        <p>公共假日</p>
+        <a class="btn secondary" href="ics/au.ics" download>导入手机日历</a>
+        <div class="subrow"><a class="sub" href="webcal://oyster111.top/ics/au.ics">订阅 · 自动更新</a><button type="button" class="cpy" data-copy="https://oyster111.top/ics/au.ics">复制地址</button></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>新西兰</h3><span class="count">29 条</span></div>
+        <p>公共假日</p>
+        <a class="btn secondary" href="ics/nz.ics" download>导入手机日历</a>
+        <div class="subrow"><a class="sub" href="webcal://oyster111.top/ics/nz.ics">订阅 · 自动更新</a><button type="button" class="cpy" data-copy="https://oyster111.top/ics/nz.ics">复制地址</button></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">非洲</div>
+    <div class="cards">
+      <div class="card" style="grid-column:1/-1">
+        <div class="card-head"><h3>非洲合集 <span class="badge">合集</span></h3><span class="count">107 条</span></div>
+        <p>埃及 · 南非 · 摩洛哥 · 肯尼亚 · 尼日利亚</p>
+        <a class="btn primary" href="ics/africa.ics" download>点击导入手机日历</a>
+        <div class="subrow"><a class="sub" href="webcal://oyster111.top/ics/africa.ics">订阅 · 自动更新</a><button type="button" class="cpy" data-copy="https://oyster111.top/ics/africa.ics">复制地址</button></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>埃及</h3><span class="count">32 条</span></div>
+        <p>公共假日</p>
+        <a class="btn secondary" href="ics/eg.ics" download>导入手机日历</a>
+        <div class="subrow"><a class="sub" href="webcal://oyster111.top/ics/eg.ics">订阅 · 自动更新</a><button type="button" class="cpy" data-copy="https://oyster111.top/ics/eg.ics">复制地址</button></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>南非</h3><span class="count">28 条</span></div>
+        <p>公共假日</p>
+        <a class="btn secondary" href="ics/za.ics" download>导入手机日历</a>
+        <div class="subrow"><a class="sub" href="webcal://oyster111.top/ics/za.ics">订阅 · 自动更新</a><button type="button" class="cpy" data-copy="https://oyster111.top/ics/za.ics">复制地址</button></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>摩洛哥</h3><span class="count">36 条</span></div>
+        <p>公共假日</p>
+        <a class="btn secondary" href="ics/ma.ics" download>导入手机日历</a>
+        <div class="subrow"><a class="sub" href="webcal://oyster111.top/ics/ma.ics">订阅 · 自动更新</a><button type="button" class="cpy" data-copy="https://oyster111.top/ics/ma.ics">复制地址</button></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>肯尼亚</h3><span class="count">25 条</span></div>
+        <p>公共假日</p>
+        <a class="btn secondary" href="ics/ke.ics" download>导入手机日历</a>
+        <div class="subrow"><a class="sub" href="webcal://oyster111.top/ics/ke.ics">订阅 · 自动更新</a><button type="button" class="cpy" data-copy="https://oyster111.top/ics/ke.ics">复制地址</button></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>尼日利亚</h3><span class="count">33 条</span></div>
+        <p>公共假日</p>
+        <a class="btn secondary" href="ics/ng.ics" download>导入手机日历</a>
+        <div class="subrow"><a class="sub" href="webcal://oyster111.top/ics/ng.ics">订阅 · 自动更新</a><button type="button" class="cpy" data-copy="https://oyster111.top/ics/ng.ics">复制地址</button></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 点某一天弹出的底部抽屉 -->
+  <div class="msheet" id="mSheet">
+    <div class="sheet" role="dialog" aria-modal="true">
+      <div class="grab"></div>
+      <button type="button" class="mclose" id="mClose">✕</button>
+      <h4 id="mSheetTitle"></h4>
+      <div class="msub" id="mSheetSub"></div>
+      <div id="mSheetList"></div>
+    </div>
+  </div>
+
+  <!-- 导入说明 -->
+  <div class="section">
+    <div class="section-title">怎么导入</div>
+    <div class="panel">
+      <p><strong>iPhone / iPad</strong></p>
+      <ol>
+        <li>点「点击导入手机日历」</li>
+        <li>弹出「已添加日程」就完成了；如果只下载了文件，去「文件」App 里点这个 .ics 文件，同样会进日历</li>
+      </ol>
+      <p style="margin-top:10px"><strong>安卓 / 鸿蒙</strong></p>
+      <p>点按钮下载后，用系统日历、Google 日历或 Outlook 打开这个 .ics 文件即可导入。</p>
+      <p style="margin-top:10px"><strong>Outlook / 电脑</strong></p>
+      <p>Outlook：文件 → 打开并导出 → 导入 iCalendar。Google 日历：设置 → 导入。</p>
+      <p style="margin-top:10px"><strong>订阅（自动更新）</strong></p>
+      <ol>
+        <li>iPhone / iPad / Mac：点卡片下方的「订阅 · 自动更新」，弹出「订阅日历」确认即可</li>
+        <li>安卓：先点「复制地址」，再进系统日历「添加日历 → 通过网址添加」粘贴；<b>推荐</b>改用电脑打开 Google 日历 →「其他日历 → 从网址添加」粘贴，手机上会单独成一组</li>
+        <li>Outlook：点订阅链接会唤起 Outlook，或「添加日历 → 从 Internet 订阅」</li>
+      </ol>
+      <p style="margin-top:10px"><strong>想单独一组、不跟「我的日历」混？</strong></p>
+      <p>装「蚝历 App」（安卓）再点导入：它会在你手机日历里<b>自动创建独立的「蚝历」分组</b>（如「蚝历 · 中国节假日」），节日全在分组下，可单独改颜色、单独隐藏、随时整组删除。不想装 App 的话，就用<b>订阅</b>，同样单独成组。</p>
+      <p style="margin-top:10px"><strong>导入和订阅选一个</strong></p>
+      <p>「导入」是<b>一次性快照</b>，覆盖 2026–2027 全部年度，数据更新后回到这里再点一次就是刷新；「订阅」会<b>自动更新</b>，我这边补数据、滚入新一年，你手机上跟着变。两者别同时用，否则同一天会出现两条。</p>
+    </div>
+  </div>
+
+  <!-- FAQ：同时承担 SEO 长尾 -->
+  <div class="section faq">
+    <div class="section-title">常见问题</div>
+    <div class="panel">
+      <details open><summary>2026 年春节放几天？</summary><p>2 月 15 日（腊月廿八）至 23 日（正月初七）放假调休，共 9 天。2 月 14 日、2 月 28 日两个周六上班。</p></details>
+      <details><summary>2026 年国庆放几天？</summary><p>10 月 1 日至 7 日放假调休，共 7 天。9 月 20 日、10 月 10 日两个周六上班。</p></details>
+      <details><summary>2026 年其他假期怎么放？</summary><p>元旦 1 月 1 日至3 日共 3 天；清明节 4 月 4 日至6 日共 3 天；劳动节 5 月 1 日至5 日共 5 天；端午节 6 月 19 日至21 日共 3 天；中秋节 9 月 25 日至27 日共 3 天。</p></details>
+      <details><summary>数据从哪来，准不准？</summary><p>节假日数据来自各国官方发布的公开信息，经开源节假日库（vacanza/holidays 等）整理，再由我这边统一校对、翻译、去重；农历与 24 节气用天文历法计算。日常修订我会不定期推送（订阅用户自动更新）。但公开渠道可能滞后或有出入，法定节假日安排与放假调休，请以中国政府网及各地官方公告为准。</p></details>
+      <details><summary>「元旦（55 个国家/地区）」这种合并条目，点开还能看到具体国家吗？</summary><p>能。合并只在标题上做：同一天、同一个节日的条目并成一条，点开描述就是完整名单（如「包含 55 个国家/地区：中国香港、中国澳门、中国台湾、日本、美国……」）。这样月视图不会在 1 月 1 日堆出五十多条，信息一条没少。只合并同义异名（元旦/元旦假期、劳动节/五一节/劳动者节），不同节日即使撞在同一天也各自保留。</p></details>
+      <details><summary>「导入」和「订阅」有什么区别？选哪个？</summary><p>导入＝往你日历里塞一份一次性快照，覆盖当前窗口的全部年度（如 2026–2027）；数据更新后回来再点一次导入，就是刷新，不会重复堆积。订阅＝把日历挂在我这边的一个固定地址上，地址永远不变，内容自动滚动（今年＋明年，过期年份自动退场），我更新你手机上自动跟着变，订阅一次管到永远。想装了蚝历 App 一键导入、还自动分组的就选导入；想一直保持最新就选订阅。两者别同时用，否则同一天会出现两条。</p></details>
+      <details><summary>安卓能像 iPhone 那样一键订阅吗？</summary><p>不能。webcal:// 是苹果和 Outlook 认的协议，安卓系统日历和 Google 日历都不接管它。安卓的做法是：点卡片下方的「复制地址」，再进系统日历「添加日历 → 通过网址添加」粘贴；更省事的办法是直接装「蚝历 App」，App 里的「导入」会在你手机日历里自动创建独立的「蚝历」分组，效果和订阅的独立分组一样。</p></details>
+      <details><summary>导入后跟我自己的日程混在「我的日历」里，能单独分一组吗？</summary><p>装「蚝历 App」（安卓，v1.34 起）再点导入：App 会向你要日历权限，然后在手机日历里自动创建独立的「蚝历 · 中国节假日」「蚝历 · 全球节假日」分组，所有节日只写进这个分组，可单独改颜色、单独隐藏、整组删除，再次导入就是刷新。不想装 App 就用订阅：走 Google 日历或系统日历的「通过网址添加」，也会单独成组。</p></details>
+      <details><summary>以前导入的那一批怎么清掉？</summary><p>用「蚝历 App」（v1.34 起）导入的不用清：再点一次导入就是刷新，旧数据自动替换。老版 App 或网页下载导入的（落进「我的日历」的那批）要手动删：三星日历：设置 → 日历 → 长按「我的日历」→ 删除日历，它下面的所有日程一起消失（如果你的个人日程也在这一组，先别删，见下条）。Google 日历：网页版设置 → 选该日历 → 删除。想只删节假日、保留自己的日程：在日历里搜索「春节」「立冬」等节日名，长按进入多选后批量删除，或改用 App 导入 / 订阅，再把旧的那组整组删掉。</p></details>
+      <details><summary>导入后会把原来的日程覆盖掉吗？</summary><p>不会。导入只是往你现有日历里「加一份」，已有日程不受影响。反过来，如果你想撤掉，删掉这个日历分组就行。</p></details>
+      <details><summary>日历会提醒我吗？</summary><p>法定假日和春节、端午、中秋会带一条当天上午的提醒。其他纪念日、节气不提醒，避免打扰。</p></details>
+      <details><summary>安卓 App 怎么装？桌面小组件怎么加？</summary><p>点页面右上角的「蚝历 App」下载 APK（2026 版约 700 KB，不需要 Google Play）。装好后长按桌面空白处 →「小组件」→ 找到「蚝历」→ 选 4×2 / 2×2 / 2×1 拖到桌面即可。App 里内置 2026–2030 五年数据，跨年不用管；国务院公布次年放假安排后，App 会自动下载新数据，不用重新装。小组件每天零点自己翻到今天，「下一个节点」按最近的一条算——假期、节气、传统节日、纪念日一视同仁，谁最近显示谁。</p></details>
+      <details><summary>数据准确吗？来源是什么？</summary><p>中国内地依据国务院办公厅《关于 2026 年部分节假日安排的通知》，2025 年 11 月 4 日发布；农历节日与 24 节气按天文历法计算。中国香港、中国澳门按当地政府公布的公众假期，中国台湾按行政院人事行政总处办公日历表。海外 62 国由开源假日库 holidays 按 2026 年当地规则计算，名称已译为中文；个别伊斯兰节日按天文推算，可能与当地最终公布相差一天，出行前请以当地官方为准。</p></details>
+    </div>
+  </div>
+
+  <!-- 联系作者：微信公众号「蚝历四季」。
+       微信内打开本页可长按二维码识别直达关注页；外部浏览器引导扫码或搜一搜。 -->
+  <div class="section" id="contact">
+    <div class="section-title">联系作者</div>
+    <div class="contact">
+      <img src="wx-qr.jpg" alt="微信公众号「蚝历四季」二维码，微信扫码或长按识别关注" loading="lazy">
+      <div class="c-text">
+        <div class="c-name">蚝历四季<small>微信公众号</small></div>
+        <div class="c-sub">微信号 ystercal <button type="button" class="cpy" data-copy="ystercal">复制</button></div>
+        <p class="c-tip">反馈、数据纠错、新功能建议都在这里。微信内打开本页可<b>长按二维码识别关注</b>；其他环境请扫码，或微信搜一搜「蚝历四季」。</p>
+      </div>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <div class="logo">
+      <img src="oyster-logo.png" alt="蚝历">
+      <div class="logo-text">蚝历<span>.</span></div>
+    </div>
+    <p>每一天的好日子 Everyday Holiday</p>
+    <p>覆盖 62 国 + 中国港澳台 · 共 5,176 条 · 每年 11 月更新次年</p>    <p>© 2026 蚝历 · <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener nofollow">京ICP备2026079812号</a> · <a href="https://beian.mps.gov.cn/#/query/webSearch?code=11010202011560" target="_blank" rel="noopener nofollow">京公网安备11010202011560号</a></p>
+    <p class="guide-links">2026–2027 放假指南：<a href="/guide/2027/new-year.html">元旦</a> · <a href="/guide/2027/spring-festival.html">春节</a> · <a href="/guide/2027/qingming.html">清明</a> · <a href="/guide/2027/labor-day.html">劳动节</a> · <a href="/guide/2027/dragon-boat.html">端午</a> · <a href="/guide/2027/mid-autumn.html">中秋</a> · <a href="/guide/2027/national-day.html">国庆</a></p>
+    <p class="guide-links">各国节假日：<a href="/guide/2027/jp.html">日本</a> · <a href="/guide/2027/us.html">美国</a> · <a href="/guide/2027/de.html">德国</a> · <a href="/guide/2027/uk.html">英国</a> · <a href="/guide/2027/fr.html">法国</a> · <a href="/guide/2027/korea.html">韩国</a> · <a href="/guide/2027/au.html">澳大利亚</a></p>
+    <p class="guide-links"><a href="/story/">蚝历故事</a>：党史与革命时刻 · 中国体育高光 · 传统节日 · 有来处的日历</p>
+    <p class="tiny">数据来自公开渠道与开源节假日库，可能存在修订滞后，仅供个人参考；法定节假日安排与放假调休，请以中国政府网及各地官方公告为准。<br><a href="/privacy.html">隐私政策</a> · 不收集个人信息，不申请无关权限。</p>
+  </footer>
+
+</div>
+<script>
+document.addEventListener('click', function (e) {
+  var b = e.target && e.target.closest ? e.target.closest('.cpy') : null;
+  if (!b) return;
+  var url = b.getAttribute('data-copy'), old = b.textContent;
+  function ok() {
+    b.textContent = '已复制 ✓'; b.classList.add('done');
+    setTimeout(function () { b.textContent = old; b.classList.remove('done'); }, 1600);
+  }
+  function fallback() {
+    var ta = document.createElement('textarea');
+    ta.value = url; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); ok(); } catch (err) { window.prompt('长按复制这个地址', url); }
+    document.body.removeChild(ta);
+  }
+  if (navigator.clipboard && window.isSecureContext) {
+    navigator.clipboard.writeText(url).then(ok, fallback);
+  } else { fallback(); }
+});
+</script>
+<script>
+/* 月视图（仿三星日历）：加载窗口内各年 events.json，按月渲染全球合并数据。
+ * 数据由 build.py 从「全球大全」ics 逐日展开生成（含中国 + 各国 + 节气 + 纪念日）。 */
+(function () {
+  var YEARS = [2026, 2027];
+  var EV = {};                 // "YYYY-MM-DD" -> [{t,x},...]
+  var LUN = {};                // "YYYY-MM-DD" -> 农历（如「十月初一」），与 App 内置 cn-YYYY.json 同源
+  var now = new Date();
+  var todayStr = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
+  var cur = new Date(now.getFullYear(), now.getMonth(), 1);
+  var minM = YEARS[0] * 12;                       // 2026-01 => 24312
+  var maxM = YEARS[YEARS.length - 1] * 12 + 11;   // 最后一年 12 月
+  var WD = ['日', '一', '二', '三', '四', '五', '六'];
+
+  var grid = document.getElementById('mGrid');
+  var title = document.getElementById('mTitle');
+  var btnPrev = document.getElementById('mPrev');
+  var btnNext = document.getElementById('mNext');
+  var sheet = document.getElementById('mSheet');
+
+  function curM() { return cur.getFullYear() * 12 + cur.getMonth(); }
+
+  function render() {
+    var y = cur.getFullYear(), m = cur.getMonth();
+    title.textContent = y + ' 年 ' + (m + 1) + ' 月';
+    btnPrev.disabled = curM() <= minM;
+    btnNext.disabled = curM() >= maxM;
+    grid.innerHTML = '';
+    var first = new Date(y, m, 1);
+    var lead = (first.getDay() + 6) % 7;              // 周一开头
+    var cells = [];
+    var startD = new Date(y, m, 1 - lead);
+    for (var i = 0; i < 42; i++) cells.push(new Date(startD.getFullYear(), startD.getMonth(), startD.getDate() + i));
+    cells.forEach(function (d) {
+      var ds = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+      var inMonth = d.getMonth() === m;
+      var inYears = d.getFullYear() >= YEARS[0] && d.getFullYear() <= YEARS[YEARS.length - 1];
+      var cell = document.createElement('div');
+      cell.className = 'mday' + (inMonth ? '' : ' out') + (ds === todayStr ? ' today' : '') +
+        (d.getDay() === 6 ? ' sat' : '') + (d.getDay() === 0 ? ' sun' : '');
+      var html = '<span class="num">' + d.getDate() + '</span>';
+      var lun = LUN[ds] || '';
+      if (lun) html += '<span class="mlun" data-full="' + esc(lun) + '" data-short="' + esc(shortLunar(lun)) + '">' + esc(lun) + '</span>';
+      var evs = orderEvs(inYears ? (EV[ds] || []) : []);
+      for (var j = 0; j < evs.length && j < 2; j++) html += '<span class="mev">' + esc(evs[j].t) + '</span>';
+      if (evs.length > 2) html += '<span class="more">+' + (evs.length - 2) + '</span>';
+      cell.innerHTML = html;
+      if (evs.length) cell.addEventListener('click', function () { openSheet(ds, evs); });
+      grid.appendChild(cell);
+    });
+    fitLunar();
+  }
+
+  /* v1.62：当天条目展现顺序 —— 节日在前，会议 / 展会垫底（稳定排序，组内保持数据原序）。 */
+  function isMeeting(e) { return /^(会议|展会)\s*·/.test(e.t); }
+  /* v2.2：主序节日/会议，次序 中国 → 美国 → 国际 → 宗教 → 其他国家。g 由 build.py 与
+     App 的 V2Render.regionRank 同源算出，前端不靠猜名称。 */
+  function regionOfEv(e) {
+    if (typeof e.g === 'number') return e.g;
+    if (e.c === '宗教') return 3;
+    var t = e.t || '', i = t.indexOf('·');
+    var head = i > 0 ? t.slice(0, i).trim() : '';
+    var body = i > 0 ? t.slice(i + 1) : t;
+    if (head === '会议' || head === '展会') {
+      if (/中国|全国|两会|政协|人大|博鳌/.test(body)) return 0;
+      if (/世界|国际|全球/.test(body)) return 2;
+      return 4;
+    }
+    if (head.indexOf('中国') === 0) return 0;
+    if (head === '美国') return 1;
+    if (head === '国际') return 2;
+    return 4;
+  }
+  function orderEvs(list) {
+    return list.map(function (e, i) { return { e: e, i: i }; })
+      .sort(function (a, b) {
+        var am = isMeeting(a.e) ? 1 : 0, bm = isMeeting(b.e) ? 1 : 0;
+        return am - bm || regionOfEv(a.e) - regionOfEv(b.e) || a.i - b.i;
+      })
+      .map(function (o) { return o.e; });
+  }
+  /* v1.62 口吻：只有当天全是会议 / 展会才说「活动」，否则一律说「节日」。 */
+  function nounOfEvs(list) {
+    return list.length && list.every(isMeeting) ? '活动' : '节日';
+  }
+
+  /* v1.63 农历两字兜底：初一显示农历月（换月信息更重要），其余显示日。
+     例：十月初一 → 十月；十月初二 → 初二；闰月的初一退回「初一」。 */
+  function shortLunar(s) {
+    var m = /^(.*?月)(.*)$/.exec(s);
+    if (!m) return s.slice(0, 2);
+    return (m[2] === '初一' && m[1].length <= 2) ? m[1] : m[2];
+  }
+  /* v1.63：放得下就四个字，放不下自动收成两个字（窗口变窄 / resize 都会重算）。 */
+  function fitLunar() {
+    var spans = grid.querySelectorAll('.mlun');
+    for (var i = 0; i < spans.length; i++) {
+      spans[i].textContent = spans[i].getAttribute('data-full');
+    }
+    for (var j = 0; j < spans.length; j++) {
+      if (spans[j].scrollWidth > spans[j].clientWidth) {
+        spans[j].textContent = spans[j].getAttribute('data-short');
+      }
+    }
+  }
+
+  function esc(s) {
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  function openSheet(ds, evs) {
+    evs = orderEvs(evs);
+    var p = ds.split('-');
+    var d = new Date(+p[0], +p[1] - 1, +p[2]);
+    document.getElementById('mSheetTitle').textContent = (+p[1]) + ' 月 ' + (+p[2]) + ' 日';
+    var lun = LUN[ds] ? ' · 农历' + LUN[ds] : '';
+    document.getElementById('mSheetSub').textContent = d.getFullYear() + ' 年 · 星期' + WD[d.getDay()] + ' · ' + evs.length + ' 个' + nounOfEvs(evs) + lun;
+    var box = document.getElementById('mSheetList');
+    box.innerHTML = evs.map(function (e) {
+      var cat = e.c ? '<i class="mcat">' + esc(e.c) + '</i>' : '';
+      return '<div class="mitem">' + cat + '<b>' + esc(e.t) + '</b>' +
+        (e.x ? '<span>' + esc(e.x) + '</span>' : '') +
+        (e.u && /^https?:\/\//.test(e.u) ? '<a href="' + esc(e.u) + '" target="_blank" rel="noopener noreferrer">查看官方来源 ↗</a>' : '') +
+        '</div>';
+    }).join('');
+    sheet.classList.add('open');
+  }
+
+  document.getElementById('mClose').addEventListener('click', function () { sheet.classList.remove('open'); });
+  sheet.addEventListener('click', function (e) { if (e.target === sheet) sheet.classList.remove('open'); });
+  btnPrev.addEventListener('click', function () { cur = new Date(cur.getFullYear(), cur.getMonth() - 1, 1); render(); });
+  btnNext.addEventListener('click', function () { cur = new Date(cur.getFullYear(), cur.getMonth() + 1, 1); render(); });
+
+  /* 数据热更新后浏览器会拿 ETag 复用旧副本（JSON 无 Cache-Control），导致
+     新节日不显示。加时间戳破缓存：每次打开页面必回源拉最新，代价极小。 */
+  var BC = '?t=' + Date.now();
+  Promise.all(YEARS.map(function (y) {
+    return Promise.all([
+      fetch('/' + y + '/events.json' + BC).then(function (r) { return r.json(); }),
+      /* v1.63：农历直接复用 /data/cn-YYYY.json 的 days（与 App 内置数据同源）；
+         取不到就只显示公历，绝不让整张月历挂掉。 */
+      fetch('/data/cn-' + y + '.json' + BC).then(function (r) { return r.json(); })
+        .catch(function () { return null; }),
+    ]);
+  })).then(function (pairs) {
+    pairs.forEach(function (pair, i) {
+      var y = YEARS[i], rows = pair[0] || [], cn = pair[1];
+      (rows || []).forEach(function (r) {
+        (EV[r.d] = EV[r.d] || []).push({ t: r.t, c: r.c || '', g: r.g, x: r.x, u: r.u });  // v1.75：g 必须带上，regionOfEv 主路径就靠它
+      });
+      var days = (cn && cn.days) || [];
+      for (var k = 0; k < days.length; k++) {
+        var dt = new Date(Date.UTC(y, 0, 1 + k));
+        var key = dt.getUTCFullYear() + '-' + String(dt.getUTCMonth() + 1).padStart(2, '0') +
+          '-' + String(dt.getUTCDate()).padStart(2, '0');
+        LUN[key] = days[k];
+      }
+    });
+    render();
+  }).catch(function () {
+    title.textContent = '月历数据加载失败';
+  });
+  window.addEventListener('resize', fitLunar);
+})();
+</script>
+</body>
+</html>
