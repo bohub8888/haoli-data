@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-08T14:14:34+08:00",
+  "generated": "2026-12-08T14:22:08+08:00",
   "redline_mode": "v18 按内容点名：R1 战犯侵略 / R2 主权表述 / R3 三条战前体制关联日 / R4 中国池豁免 / R5 会议与展会层议题性表述（v1.50）",
   "channels": [
     {
@@ -129,12 +129,12 @@
       "curated": 23
     },
     "2027": {
-      "all_rows": 862,
-      "all_days_nonempty": 311,
-      "all_days_empty": 54,
-      "widget_rows": 798,
-      "widget_days_nonempty": 311,
-      "widget_days_empty": 54,
+      "all_rows": 857,
+      "all_days_nonempty": 309,
+      "all_days_empty": 56,
+      "widget_rows": 793,
+      "widget_days_nonempty": 309,
+      "widget_days_empty": 56,
       "strict_hits": 3,
       "curated": 23
     }
@@ -146,9 +146,9 @@
       "inferred": 0
     },
     "2027": {
-      "records": 862,
+      "records": 857,
       "errors": 0,
-      "inferred": 5
+      "inferred": 0
     }
   },
   "strict_hits": {
