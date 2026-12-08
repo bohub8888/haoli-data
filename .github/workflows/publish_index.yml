@@ -1,0 +1,60 @@
+name: 推首页补丁到服务器（数据热更新专用）
+
+# 用途：ci_publish.py 明确禁止分发 index.html（两仓基线不同），
+# 本次专题卡改名需要单独覆盖服务器首页。用线上底本的最小补丁
+# （publish-index.html，只改卡片 2 行），碰到 curl 校验通过才推。
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: auto-update
+  cancel-in-progress: false
+
+jobs:
+  publish-index:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: 还原受限 SSH 私钥
+        env:
+          HAOLI_DEPLOY_KEY: ${{ secrets.HAOLI_DEPLOY_KEY }}
+        run: |
+          printf '%s\n' "$HAOLI_DEPLOY_KEY" > "$RUNNER_TEMP/haoli_deploy_key"
+          chmod 600 "$RUNNER_TEMP/haoli_deploy_key"
+
+      # 安全闸：补丁必须以线上当前底本为基准，只改专题卡 2 行。
+      # 若线上已不是「天象与赛事」说明状态变了，中止不覆盖。
+      - name: 校验补丁基线
+        env:
+          SITE: https://oyster111.top
+        run: |
+          curl -sSL "$SITE/index.html" -o /tmp/live.html
+          grep -q '天象与赛事' /tmp/live.html || { echo "::error::线上已非天象卡，中止"; exit 1; }
+          grep -q '会议与活动' publish-index.html || { echo "::error::补丁无会议卡，中止"; exit 1; }
+          LIVE_LINES=$(wc -l < /tmp/live.html)
+          PATCH_LINES=$(wc -l < publish-index.html)
+          [ "$LIVE_LINES" -eq "$PATCH_LINES" ] || { echo "::error::补丁行数与线上不符（$PATCH_LINES vs $LIVE_LINES），中止"; exit 1; }
+          echo "基线校验通过（$LIVE_LINES 行）"
+
+      - name: 推首页到服务器
+        run: |
+          cp publish-index.html index.html
+          tar cf - -C "$GITHUB_WORKSPACE" index.html | \
+            ssh -i "$RUNNER_TEMP/haoli_deploy_key" -o IdentitiesOnly=yes \
+              -o BatchMode=yes -o StrictHostKeyChecking=accept-new \
+              -o ConnectTimeout=15 root@49.233.147.15 \
+              'tar xf - -C /var/www/haoli && echo INDEX_SYNC_OK'
+
+      - name: 验收
+        env:
+          SITE: https://oyster111.top
+        run: |
+          sleep 2
+          curl -sSL "$SITE/index.html" | grep -q '会议与活动' && echo "线上首页已更新" || { echo "::error::线上未生效"; exit 1; }
