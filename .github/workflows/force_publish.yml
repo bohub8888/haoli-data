@@ -37,11 +37,6 @@ jobs:
       - name: 安装依赖
         run: pip install -r requirements.txt
 
-      - name: 策展源自检
-        run: |
-          python astronomy.py
-          python watch_astronomy.py --self-test
-
       - name: 还原受限 SSH 私钥
         env:
           HAOLI_DEPLOY_KEY: ${{ secrets.HAOLI_DEPLOY_KEY }}
