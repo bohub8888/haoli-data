@@ -125,6 +125,10 @@ ZH: dict[str, str] = {
     "New Year Holidays": "元旦假期",
     "International New Year Day": "元旦",
     "Day after New Year's Day": "元旦次日",
+    # 选举 / 搭桥公假（部分国家法定假日库英文名未译）
+    "Local Election Day": "地方选举日",
+    "Local Government Elections": "地方政府选举日",
+    "Bridge Public Holiday": "搭桥公假",
     "Chinese New Year": "春节",
     "Chinese New Year's Day": "春节",
     "Lunar New Year": "农历新年",
@@ -276,6 +280,7 @@ ZH: dict[str, str] = {
     # 伊斯兰 / 印度 / 犹太 / 东南亚宗教节日
     "Eid al-Fitr": "开斋节",
     "Eid al-Fitr Holiday": "开斋节假期",
+    "Eid al-Fitr (additional holiday)": "开斋节（追加假日）",
     "Eid al-Fitr (Second Day)": "开斋节第二天",
     "Eid al-Fitr Second Day": "开斋节第二天",
     "Eid al-Adha": "宰牲节",
@@ -464,7 +469,7 @@ ZH: dict[str, str] = {
     "June 30 Revolution Day": "6·30 革命日",
     "July 23 Revolution Day": "7·23 革命日",
     "July Mass Uprising Day": "七月起义纪念日",
-    "Jamhuri Day": "独立日（肯尼亚）",
+    "Jamhuri Day": "独立日",
     "Madaraka Day": "自治日",
     "Mashujaa Day": "英雄日",
     "Mazingira Day": "环境日",
@@ -580,6 +585,17 @@ def zh_name(name: str, code: str = "") -> str:
 
     # 多节名（"A; B"）分别翻译
     if "; " in base:
+        # holidays 对补休日常写成「A (in lieu); B (in lieu); C (in lieu)」——
+        # 每节都挂后缀，整词映射打不中，会被拆成多条同义节日（泰国 12/7 三合一）。
+        # 先剥掉每节后缀再试整词，命中则只加一次补假后缀。
+        parts = [_split_suffix(x) for x in base.split("; ")]
+        stripped = "; ".join(p[0] for p in parts)
+        if stripped != base:
+            if code and (code, stripped) in COUNTRY_OVERRIDE:
+                return COUNTRY_OVERRIDE[(code, stripped)] + suffix
+            if stripped in ZH:
+                extra = "".join(dict.fromkeys(s for s in [suffix] + [p[1] for p in parts] if s))
+                return ZH[stripped] + extra
         return " / ".join(zh_name(x, code) for x in base.split("; ")) + suffix
 
     # 「Alternative holiday for X」= X 的补假

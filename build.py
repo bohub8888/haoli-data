@@ -76,7 +76,7 @@ _VERSIONS = build_state.resolve_versions(BASE, YEARS)
 
 # v1.45：生成期实测报告（红线命中、校验结果、分层条数与空态天数）。
 # build() 结束时写成 data/governance-report.json，发版前必看。
-_BUILD_REPORT: dict = {"strict": {}, "validate": {}, "counts": {}}
+_BUILD_REPORT: dict = {"strict": {}, "validate": {}, "counts": {}, "dedup": {}}
 
 
 def year_dir(y: int) -> str:
@@ -766,9 +766,10 @@ def build_year(y: int) -> tuple[dict, dict]:
         glob.append(one(D.fromisoformat(c["date"]), conferences.display(c),
                         c["public"] + "\n" + src))
     conf_hits = [e.summary for e in glob
-                 if e.summary.startswith(("会议 · ", "展会 · ")) and tax.content_reason(e.summary)]
+                 if e.summary.startswith(("会议 · ", "展会 · ", "演出 · ", "音乐节 · "))
+                 and tax.content_reason(e.summary)]
     if conf_hits:
-        raise RuntimeError(f"[{y}] 会议 / 展会层内容红线命中：{conf_hits}")
+        raise RuntimeError(f"[{y}] 会议 / 展会 / 演出层内容红线命中：{conf_hits}")
 
     # 外国 / 地区重要节日手工核源层（foreign_observances.py，A 级官方源逐条核过）。
     # 与会议层同构：只并全球池（all/widget/events/global ICS），不进中国日历。
@@ -781,6 +782,12 @@ def build_year(y: int) -> tuple[dict, dict]:
     fo_hits = [f["name"] for f in fo_rows if tax.content_reason(f["name"])]
     if fo_hits:
         raise RuntimeError(f"[{y}] 外国手工核源层内容红线命中：{fo_hits}")
+
+    # v2.0.33：同日节气与同名地区假期去重（清明 / 冬至）。分地区 ICS 已在
+    # 上方单独写出，这里只收口全球 ICS、events.json、all/widget 三端。
+    term_names = {term for _d, term in solar_terms(y)}
+    glob, removed_terms = tax.dedupe_term_overlaps(glob, term_names)
+    _BUILD_REPORT["dedup"][y] = removed_terms
 
     # 天象不收入：日食/流星雨是「时刻 + 地点」事件，本日历按天粒度，
     # 无法给出观测时刻与可见区域，硬收会误导（见 2026-12-08 决策）。
@@ -896,32 +903,37 @@ def build_year(y: int) -> tuple[dict, dict]:
     # v1.49：会议层不走 classify（它会把「会议」误当成外国地区前缀），
     # 按策展库精确匹配直接挂 C5 / conference 元数据，来源等级沿用每条核源结果。
     conf_index = {conferences.display(c): c for c in conf_rows}
-    def geo_rank(m: dict, name: str) -> int:
-        """地域档位：中国 0 / 美国 1 / 国际 2 / 宗教 3 / 其他 4（网站月视图 g 字段排序用）。
+    def geo_rank(m: dict, wn: str) -> int:
+        """地域档位：中国 0 / 美国 1 / 国际 2 / 宗教 3 / 多国 4 / 单国 5（网站 g 字段排序用）。
 
-        v2.2 档位调整（用户 2026-12-06 定）：宗教从「国际/世界」里单独拆出，
-        排在国际之后、其他国家之前。旧口径 world 一锅端→2，导致光明节与
-        国际山岳日同档、同档按数据原序排，光明节恰好在前，看起来像「国际
-        掉到宗教后面」。现在宗教（kind=religious）固定第 3 档，foreign→4。
-        v1.71 显示名去前缀后不再有「中国 · 」可解析，改由 meta 推：
-        cn / cn-region→0、world→2、foreign→4；美国按名称前缀识别。
-        会议/展会仍写成「会议 · 」形式，沿用名称地域线索分同口径五档。
+        v2.3 档位调整（Bo 2026-12-13 定）：多国合并（如「6 国 · 平安夜」）从
+        「其他」里拆出，排宗教之后、单国之前，解决「匈牙利补假（单国）排在
+        平安夜（6 国）前面」。判据与 App 的 V2Render.regionRank 严格同源——
+        都只看两列全名 wn 的**分类头**（中国/美国/国际/宗教/N 国/会议/展会/
+        国名），不用 meta.scope，避免宗教多国等边缘条目两端错位。
         """
-        if m["kind"] == "conference":
-            body = name.split(" · ", 1)[1] if " · " in name else name
+        head = wn.split(" · ", 1)[0].strip()
+        body = wn.split(" · ", 1)[1] if " · " in wn else wn
+        if head in ("会议", "展会"):
             if any(k in body for k in ("中国", "全国", "两会", "政协", "人大", "博鳌")):
                 return 0
             if any(k in body for k in ("世界", "国际", "全球")):
                 return 2
-            return 4
-        head = name.split(" · ", 1)[0].strip()
+            return 5
+        if head in ("演出", "音乐节"):
+            # 文化演出 / 颁奖 / 音乐节：全球性文化活动，固定国际档，不挤占法定节日。
+            return 2
         if head.startswith("中国"):   # 中国内地 + 中国港澳台
             return 0
         if head == "美国":
             return 1
-        if m["kind"] == "religious":   # 宗教专题：国际之后、其他国家之前
+        if head == "国际":
+            return 2
+        if head == "宗教":
             return 3
-        return {"cn": 0, "cn-region": 0, "world": 2}.get(m["scope"], 4)
+        if re.fullmatch(r"\d+\s*国", head):   # 多国合并（6 国 / 54 国…）
+            return 4
+        return 5   # 单国 / 其他（含国名分类头）
 
     records: list[dict] = []
     day_notes: dict[str, dict] = {}       # v1.66：widget_name 全名 → 解释 + 官方来源
@@ -944,7 +956,7 @@ def build_year(y: int) -> tuple[dict, dict]:
         records.append({"d": r["d"], "name": t, "meta": m})
         # v1.66：地域档位与词条解释都按「App 实际看到的全名」索引，两端严格同源。
         wn = tax.widget_name(t, m)
-        r["g"] = geo_rank(m, t)
+        r["g"] = geo_rank(m, wn)
         # v1.73：网站当天列表也要显示分类。从两列全名拆出类别列（中国/国际/
         # N 国/会议/展会/国名…），与 App splitEntries 同源；名称列仍走裸名。
         r["c"] = wn.split(" · ", 1)[0] if " · " in wn else ""
@@ -1007,7 +1019,7 @@ def build_year(y: int) -> tuple[dict, dict]:
         # 中国→美国→国际→其他）改由 meta 推导，序列化前统一排序——App 的
         # regionRank 对裸名全落第 2 档、稳定排序保持数据原序，两端同序。
         wn_all = tax.widget_name(t, m)
-        bkey = (1 if m["kind"] == "conference" else 0, geo_rank(m, t), wn_all)
+        bkey = (1 if m["kind"] == "conference" else 0, geo_rank(m, wn_all), wn_all)
         if wn_all not in [x[2] for x in bucket]:
             bucket.append(bkey)
         if not is_adj(t):
@@ -1023,7 +1035,7 @@ def build_year(y: int) -> tuple[dict, dict]:
             wn = tax.widget_name(t, m)
             if wn not in [x[3] for x in wb]:
                 wb.append((1 if m["kind"] == "conference" else 0,
-                           geo_rank(m, t), weight, wn))
+                           geo_rank(m, wn), weight, wn))
         dn = tax.display_name(t)   # v1.71：依据页显示名与小组件同口径
         md = meta_days.setdefault(k, [])
         if not any(x["n"] == dn for x in md):
@@ -1066,8 +1078,9 @@ def build_year(y: int) -> tuple[dict, dict]:
         "all_rows": sum(len(v) for v in all_days.values()),
         "all_days_nonempty": len(real_all), "all_days_empty": ndays - len(real_all),
         "widget_rows": sum(len(v) for v in widget_days.values()),
-        "widget_days_nonempty": len(real_widget), "widget_days_empty": ndays - len(real_widget),
+        "widget_days_nonempty": len(real_widget),         "widget_days_empty": ndays - len(real_widget),
         "strict_hits": len(_BUILD_REPORT["strict"][y]),
+        "term_dupes_removed": len(_BUILD_REPORT["dedup"].get(y, [])),
         "curated": len(curated.ENTRIES),
     }
 
@@ -1567,8 +1580,10 @@ def build() -> None:
         "counts": _BUILD_REPORT["counts"],
         "validate": _BUILD_REPORT["validate"],
         "strict_hits": {str(y): [{"name": n, "reason": r}
-                                 for n, r in _BUILD_REPORT["strict"][y]]
-                        for y in sorted(_BUILD_REPORT["strict"])},
+                                  for n, r in _BUILD_REPORT["strict"][y]]
+                         for y in sorted(_BUILD_REPORT["strict"])},
+        "term_dupes": {str(y): list(_BUILD_REPORT["dedup"].get(y, []))
+                       for y in sorted(_BUILD_REPORT["dedup"])},
     }
     build_state.write_json_stable(os.path.join(BASE, "data", "governance-report.json"),
                                   report, volatile=("generated",))
@@ -1577,7 +1592,8 @@ def build() -> None:
         c = _BUILD_REPORT["counts"][y]
         print(f"  {y}: 全量 {c['all_rows']} 条 / 不空 {c['all_days_nonempty']} 天 / 空 {c['all_days_empty']} 天"
               f" | 小组件 {c['widget_rows']} 条 / 不空 {c['widget_days_nonempty']} 天 / 空 {c['widget_days_empty']} 天"
-              f" | 内容红线剔除 {c['strict_hits']} 条 | 元数据兜底 {_BUILD_REPORT['validate'][y]['inferred']} 条")
+              f" | 内容红线剔除 {c['strict_hits']} 条 | 节气同名去重 {c.get('term_dupes_removed', 0)} 条"
+              f" | 元数据兜底 {_BUILD_REPORT['validate'][y]['inferred']} 条")
 
     # 构建成功才落状态：中途失败不会留下「版本已抬」的假象。
     build_state.commit(BASE, _VERSIONS)

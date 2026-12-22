@@ -283,6 +283,49 @@ def display_name(t: str) -> str:
     return _merge_tail_strip(rest.translate(_INNER_DOT))
 
 
+def solar_term_base(name: str, term_names: set[str]) -> str | None:
+    """识别「X节气」条目并返回 X；非节气返回 None。"""
+    bare = display_name(name)
+    if bare.endswith("节气") and bare[:-2] in term_names:
+        return bare[:-2]
+    return None
+
+
+def dedupe_term_overlaps(events, term_names: set[str]):
+    """同日已有节气时，去掉同名的地区/多国假期，全球池只留节气那条。
+
+    典型重叠：4/5「清明节气」+「中国澳门 · 清明节」、12/22「冬至节气」+
+    「中国澳门 · 冬至」。节气与港澳公众假期来源都真实，但小组件同一天显示
+    两行同义条目是冗余。分地区 ICS（mo/hk/tw）在本函数之前已单独写出，
+    不受影响；这里只收口全球 ICS / 网站 / App 三端。
+    """
+    term_days: dict[object, set[str]] = {}
+    for e in events:
+        base = solar_term_base(e.summary, term_names)
+        if base:
+            term_days.setdefault(e.start, set()).add(base)
+    if not term_days:
+        return list(events), []
+
+    def bare_key(summary: str) -> str:
+        x = re.sub(r"（[^）]*）", "", display_name(summary)).strip()
+        return x[:-1] if x.endswith("节") else x
+
+    kept, removed = [], []
+    for e in events:
+        if solar_term_base(e.summary, term_names):
+            kept.append(e)
+            continue
+        end = getattr(e, "end", e.start)
+        span = (end - e.start).days if hasattr(end, "__sub__") else 1
+        # 多日假期按首日算会误删整段，只处理单日条目。
+        if span <= 1 and bare_key(e.summary) in term_days.get(e.start, set()):
+            removed.append(e.summary)
+            continue
+        kept.append(e)
+    return kept, removed
+
+
 def classify(name: str, *, obs_index: dict, country_names: set[str],
              lunar_names: set[str], term_names: set[str],
              curated_names: set[str], desc: str = "", year: int = 0,
@@ -319,8 +362,8 @@ def classify(name: str, *, obs_index: dict, country_names: set[str],
         return m("official", "cn", "C2", "国务院办公厅节假日安排通知")
 
     # 3) 24 节气 / 农历传统节日（只对内地条目生效）。
-    #    「中国澳门 · 冬至」是澳门公众假期，不能因为名字撞上节气就标成节气，
-    #    否则会和同日「中国 · 节气 · 冬至」在小组件里去重成一条。
+    #    「中国澳门 · 冬至」是澳门公众假期，仍按 cn-region 归类；同日与节气
+    #    撞名时由 dedupe_term_overlaps() 在全球池去重，分类本身不改。
     if area in ("", "中国", "节气") and (
             core in term_names
             or t.startswith("节气 · ")  # 旧写法兼容

@@ -56,6 +56,8 @@ STRUCTURED_SOURCES: dict[str, dict] = {
     "Web Summit":   {"url": "https://websummit.com/", "tag": "会议", "scope": "world", "place": "葡萄牙里斯本"},
     "GITEX Global": {"url": "https://www.gitex.com/", "tag": "展会", "scope": "world", "place": "阿联酋迪拜"},
     "世界能源大会":   {"url": "https://www.worldenergy.org/", "tag": "会议", "scope": "world", "place": "主办地待官网公布"},
+    # 文化演出：官网 JSON-LD 目前挂当年档期，官方换成次年即自动入库。
+    "Lollapalooza 音乐节": {"url": "https://www.lollapalooza.com/", "tag": "音乐节", "scope": "world", "place": "美国芝加哥"},
 }
 
 # ---------------------------------------------------------------- 通道二：新闻通稿搜索词
@@ -90,6 +92,9 @@ NEWS_SOURCES: dict[str, dict] = {
     "Web Summit":            {"query": "Web Summit", "keys": ["Web Summit"]},
     "中国国际农产品交易会":    {"query": "中国国际农产品交易会", "keys": ["农产品交易会"]},
     "世界智能制造大会":        {"query": "世界智能制造大会", "keys": ["智能制造大会"]},
+    "中国国际航空航天博览会":   {"query": "中国航展", "keys": ["航展", "航空航天博览会"]},
+    "草莓音乐节":              {"query": "草莓音乐节 摩登天空", "keys": ["草莓音乐节"]},
+    "迷笛音乐节":              {"query": "迷笛音乐节", "keys": ["迷笛音乐节"]},
 }
 
 # 正式池无同名条目时的兜底配置（scope / place / tag）。url 一律取 WATCHLIST 自带。
@@ -100,6 +105,11 @@ FALLBACK_CFG: dict[str, dict] = {
     "中国进出口商品交易会（春季）": {"scope": "cn", "place": "中国广州", "tag": "展会"},
     "中国进出口商品交易会（秋季）": {"scope": "cn", "place": "中国广州", "tag": "展会"},
     "世界能源大会":           {"scope": "world", "place": "主办地待公布", "tag": "会议"},
+    "中国国际航空航天博览会":   {"scope": "cn", "place": "中国珠海", "tag": "展会"},
+    "Lollapalooza 音乐节":     {"scope": "world", "place": "美国芝加哥", "tag": "音乐节"},
+    "NHK红白歌合战":           {"scope": "world", "place": "日本东京", "tag": "演出"},
+    "草莓音乐节":              {"scope": "cn", "place": "中国北京", "tag": "音乐节"},
+    "迷笛音乐节":              {"scope": "cn", "place": "中国北京", "tag": "音乐节"},
 }
 
 CCTV_SEARCH = "https://search.cctv.com/search.php?qtext={q}&type=web"
