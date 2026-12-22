@@ -75,6 +75,9 @@ from typing import NamedTuple
 INTL_FOLK: frozenset[str] = frozenset({
     "情人节", "白色情人节", "愚人节", "万圣节",
     "平安夜", "圣诞节", "母亲节", "父亲节",
+    # 跨年夜是世界通行民俗，不是中国专属，也不该被标成「中国 · 跨年夜」
+    # 与海外「2 国 · 跨年夜」并列成两条（2026-12-22 修正）。
+    "跨年夜",
 })
 
 CN_SOLAR: list[tuple[int, int, str, int, str, str]] = [

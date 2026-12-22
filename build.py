@@ -505,7 +505,14 @@ def merge_semantic(tagged, threshold: int = 2) -> list[Ev]:
         desc = f"包含 {len(areas)} {unit}：{'、'.join(areas)}。"
         if est:
             desc += "日期按天文推算，可能与当地最终公布相差一天。"
-        out.append(Ev(start, start + dt.timedelta(days=1), f"{label}（{len(areas)} {unit}）", desc))
+        # 世界通行民俗（如跨年夜）：多数国家都过，只是不都放假，
+        # 不能标成「2 国 · 跨年夜」让人误以为只有这两国过。单列无国别条目，
+        # 描述里说明哪些国家把它列为法定假日即可。
+        if _key in ("new-year-eve",):
+            out.append(Ev(start, start + dt.timedelta(days=1), label,
+                          f"世界通行民俗，{'、'.join(areas)}将其列为法定假日。"))
+        else:
+            out.append(Ev(start, start + dt.timedelta(days=1), f"{label}（{len(areas)} {unit}）", desc))
     return out
 
 
@@ -614,6 +621,19 @@ def merge_days(glob: list[Ev], cand: list[Ev]) -> list[Ev]:
     但那 47 国里没有中国（中国不在 holidays 库里），直接跳过就等于把中国的圣诞节
     弄丢了。所以中国条目要求「已有条目的标题是中国的」或者「条目的国家名单里有中国」。
     """
+    # 同日「中国 · X」与「N 国 · X」语义重复归一：中国法定 / 传统大节
+    # （CN_SOLAR weight>=3 且 scope=cn）优先保留「中国 · X」，删掉海外合并出的
+    # 「X（N 国）」条，避免 6/1 出现「中国 · 儿童节」+「2 国 · 儿童节」两条。
+    cn_major = {n for _m, _d, n, w, scope, _cat in obs.CN_SOLAR
+                if w >= 3 and scope == "cn"}
+    multi_re = re.compile(r"^(.+?)（\d+ (?:国|个国家/地区)）$")
+    cn_major_today = {e.summary.split(" · ", 1)[-1] for e in cand
+                      if e.summary.startswith("中国 · ")
+                      and e.summary.split(" · ", 1)[-1] in cn_major}
+    if cn_major_today:
+        glob = [e for e in glob
+                if not (m := multi_re.match(e.summary)) or m.group(1) not in cn_major_today]
+
     by_day: dict[D, list[Ev]] = {}
     for e in glob:
         by_day.setdefault(e.start, []).append(e)
