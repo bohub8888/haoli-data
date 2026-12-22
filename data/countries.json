@@ -60,7 +60,7 @@
           "slug": "southeast",
           "zh": "东南亚合集",
           "note": "新马泰越印尼菲柬老缅文莱",
-          "count": 220
+          "count": 216
         },
         {
           "slug": "sg",
@@ -78,7 +78,7 @@
           "slug": "th",
           "zh": "泰国",
           "note": "佛教节日与公休",
-          "count": 52
+          "count": 48
         },
         {
           "slug": "vn",
@@ -508,7 +508,7 @@
           "slug": "world-events",
           "zh": "会议与活动",
           "note": "会议 · 展会 · 赛事 · 论坛",
-          "count": 111
+          "count": 119
         }
       ]
     }

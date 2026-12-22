@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-08T14:22:08+08:00",
+  "generated": "2026-12-22T20:22:11+08:00",
   "redline_mode": "v18 按内容点名：R1 战犯侵略 / R2 主权表述 / R3 三条战前体制关联日 / R4 中国池豁免 / R5 会议与展会层议题性表述（v1.50）",
   "channels": [
     {
@@ -119,34 +119,36 @@
   },
   "counts": {
     "2026": {
-      "all_rows": 887,
+      "all_rows": 885,
       "all_days_nonempty": 310,
       "all_days_empty": 55,
-      "widget_rows": 819,
+      "widget_rows": 823,
       "widget_days_nonempty": 310,
       "widget_days_empty": 55,
       "strict_hits": 3,
+      "term_dupes_removed": 2,
       "curated": 23
     },
     "2027": {
-      "all_rows": 857,
-      "all_days_nonempty": 309,
-      "all_days_empty": 56,
-      "widget_rows": 793,
-      "widget_days_nonempty": 309,
-      "widget_days_empty": 56,
+      "all_rows": 859,
+      "all_days_nonempty": 310,
+      "all_days_empty": 55,
+      "widget_rows": 797,
+      "widget_days_nonempty": 310,
+      "widget_days_empty": 55,
       "strict_hits": 3,
+      "term_dupes_removed": 2,
       "curated": 23
     }
   },
   "validate": {
     "2026": {
-      "records": 887,
+      "records": 885,
       "errors": 0,
       "inferred": 0
     },
     "2027": {
-      "records": 857,
+      "records": 859,
       "errors": 0,
       "inferred": 0
     }
@@ -179,6 +181,16 @@
         "name": "日本 · 文化日",
         "reason": "R3 战前体制关联日"
       }
+    ]
+  },
+  "term_dupes": {
+    "2026": [
+      "中国澳门 · 清明节",
+      "中国澳门 · 冬至"
+    ],
+    "2027": [
+      "清明节（2 个国家/地区）",
+      "中国澳门 · 冬至"
     ]
   }
 }

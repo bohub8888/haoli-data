@@ -9,7 +9,7 @@
     "mn": 16,
     "sg": 14,
     "my": 16,
-    "th": 25,
+    "th": 23,
     "vn": 14,
     "id": 17,
     "ph": 20,
@@ -67,7 +67,7 @@
     "ke": 11,
     "ng": 14,
     "east-asia": 41,
-    "southeast": 110,
+    "southeast": 108,
     "south-asia": 76,
     "middle-east": 38,
     "europe": 95,
@@ -75,9 +75,9 @@
     "south-america": 59,
     "oceania": 14,
     "africa": 50,
-    "global": 806,
+    "global": 804,
     "religion": 15,
-    "world-events": 66
+    "world-events": 68
   },
   "2027": {
     "china": 320,
@@ -89,7 +89,7 @@
     "mn": 16,
     "sg": 12,
     "my": 15,
-    "th": 27,
+    "th": 25,
     "vn": 15,
     "id": 18,
     "ph": 20,
@@ -147,7 +147,7 @@
     "ke": 14,
     "ng": 19,
     "east-asia": 41,
-    "southeast": 110,
+    "southeast": 108,
     "south-asia": 74,
     "middle-east": 36,
     "europe": 98,
@@ -155,8 +155,8 @@
     "south-america": 57,
     "oceania": 17,
     "africa": 57,
-    "global": 784,
+    "global": 786,
     "religion": 15,
-    "world-events": 45
+    "world-events": 51
   }
 }
