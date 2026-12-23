@@ -259,9 +259,15 @@ def build_china(y: int) -> list[Ev]:
     # 除夕 = 正月初一前一天，直接由春节推，不猜腊月大小
     evs.append(one(idx["1-1"][0] - dt.timedelta(days=1), "除夕", alarm=True))
 
-    # 中国纪念日 / 宣传日 / 国际日 / 洋节 / 电商节：固定日期 + 浮动日期 + 节气挂靠
+    # 中国纪念日 / 宣传日 / 洋节 / 电商节：固定日期 + 浮动日期 + 节气挂靠
     # （母亲节、感恩节、丰收节……）统一来自 observances，全量收录，不看权重。
+    # 2026-12-23：无国别的世界日/国际日（scope == "world"）已单独成册 intl.ics，
+    # 这里剔除，避免「中国 + 国际」组合订阅时 163 条完全重复。
+    # 跨年夜在展示端归「国际」（世界通行民俗，见 global_obs / INTL_FOLK），
+    # 所以也不进中国日历，否则与 intl.ics 重复。
     for o in obs.solar_of(y, solar_terms(y)):
+        if o.scope == "world" or o.name == "跨年夜":
+            continue
         evs.append(one(o.date, o.name, o.note))
 
     # 中国官方纪念日策展库（curated.py）：每条都过 A/B 级来源闸门，
