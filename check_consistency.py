@@ -114,6 +114,10 @@ def check_table_vs_china(y: int, china: list[dict]) -> None:
     have = {(e["d"], e["s"]): e for e in china}
     rows = obs.solar_of(y, ics_terms(y))
     for o in rows:
+        # 2026-12-23：无国别世界日独立成册 intl.ics、跨年夜归「国际」，
+        # 均不再进中国日历（避免「中国 + 国际」组合订阅重复）。
+        if o.scope == "world" or o.name == "跨年夜":
+            continue
         if (o.date, o.name) not in have:
             bad(f"[{y}] 源表条目没进中国日历：{o.date} {o.name}")
     # 反向：日历里的纪念日必须来自源表，防止有人手改 ics
@@ -202,6 +206,9 @@ def check_algo_years(years=(2028, 2029, 2030)) -> None:
         nodes = {(dt.date.fromisoformat(n["d"]), n["n"]) for n in
                  json.load(open(path, encoding="utf-8"))["nodes"]}
         for o in obs.solar_of(y, terms):
+            # 与 china.ics 同口径：世界日、跨年夜不进中国节点（见 build_china）
+            if o.scope == "world" or o.name == "跨年夜":
+                continue
             if (o.date, o.name) not in nodes:
                 bad(f"[{y}] 算法年份缺源表条目：{o.date} {o.name}")
 
