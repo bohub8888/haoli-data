@@ -744,7 +744,9 @@ def build_year(y: int) -> tuple[dict, dict]:
             f"{c.zh} {y} 年公众假期，数据来源 holidays 开源假日库，名称已译为中文",
         )
         meta[c.key] = {"zh": c.zh, "note": c.note, "region": c.region}
-        by_region.setdefault(c.region, []).extend(c.tagged)
+        # 单国非公假纪念日只进本国日历（见 foreign_observances.LOCAL_ONLY），不进区域合集
+        by_region.setdefault(c.region, []).extend(
+            [t for t in c.tagged if (t[1], t[3]) not in foreign_observances.LOCAL_ONLY])
 
     for title, slug, regions in DISPLAY_GROUPS:
         tagged: list[tuple] = []
@@ -764,7 +766,8 @@ def build_year(y: int) -> tuple[dict, dict]:
 
     pool: list[tuple] = []
     for c in overseas:
-        pool += c.tagged
+        # 同上：LOCAL_ONLY 条目不进全球池（all/widget/events.json/global.ics）
+        pool += [t for t in c.tagged if (t[1], t[3]) not in foreign_observances.LOCAL_ONLY]
     pool += hk_t + mo_t
     glob = collapse_runs(merge_semantic(pool + china_nodes(y))) + china_in_global(y)
     glob = merge_days(glob, global_obs(y))
