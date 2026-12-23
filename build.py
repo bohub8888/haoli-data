@@ -832,7 +832,7 @@ def build_year(y: int) -> tuple[dict, dict]:
 
     stats["global"] = write_ics(
         os.path.join(out_ics, f"global-{y}.ics"),
-        f"蚝历 · 全球节假日（{y}）",
+        f"蚝历 · 全部节假日（{y}）",
         glob,
         "gl",
         y,
@@ -1225,7 +1225,7 @@ def faq_html(y: int) -> str:
         ("安卓能像 iPhone 那样一键订阅吗？",
          "不能。webcal:// 是苹果和 Outlook 认的协议，安卓系统日历和 Google 日历都不接管它。安卓的做法是：点卡片下方的「复制地址」，再进系统日历「添加日历 → 通过网址添加」粘贴；更省事的办法是直接装「蚝历 App」，App 里的「导入」会在你手机日历里自动创建独立的「蚝历」分组，效果和订阅的独立分组一样。", False),
         ("导入后跟我自己的日程混在「我的日历」里，能单独分一组吗？",
-         "装「蚝历 App」（安卓，v1.34 起）再点导入：App 会向你要日历权限，然后在手机日历里自动创建独立的「蚝历 · 中国节假日」「蚝历 · 全球节假日」分组，所有节日只写进这个分组，可单独改颜色、单独隐藏、整组删除，再次导入就是刷新。不想装 App 就用订阅：走 Google 日历或系统日历的「通过网址添加」，也会单独成组。", False),
+         "装「蚝历 App」（安卓，v1.34 起）再点导入：App 会向你要日历权限，然后在手机日历里自动创建独立的「蚝历 · 中国节假日」「蚝历 · 全部节假日」分组，所有节日只写进这个分组，可单独改颜色、单独隐藏、整组删除，再次导入就是刷新。不想装 App 就用订阅：走 Google 日历或系统日历的「通过网址添加」，也会单独成组。", False),
         ("以前导入的那一批怎么清掉？",
          "用「蚝历 App」（v1.34 起）导入的不用清：再点一次导入就是刷新，旧数据自动替换。老版 App 或网页下载导入的（落进「我的日历」的那批）要手动删：三星日历：设置 → 日历 → 长按「我的日历」→ 删除日历，它下面的所有日程一起消失（如果你的个人日程也在这一组，先别删，见下条）。Google 日历：网页版设置 → 选该日历 → 删除。想只删节假日、保留自己的日程：在日历里搜索「春节」「立冬」等节日名，长按进入多选后批量删除，或改用 App 导入 / 订阅，再把旧的那组整组删掉。", False),
         ("导入后会把原来的日程覆盖掉吗？",
@@ -1344,9 +1344,9 @@ def render_site(all_stats: dict[int, dict], metas: dict) -> None:
                                          webcal=webcal, sub_name=key))
     sections.append(
         "  <div class=\"section\">\n"
-        '    <div class="section-title">全球 · 一键全导入</div>\n'
+        '    <div class="section-title">全部 · 一键全导入</div>\n'
         '    <div class="cards">\n'
-        + card_html("全球节假日大全",
+        + card_html("全部节假日大全",
                     f"中国（含 24 节气 · 农历节日 · 纪念日）+ {len(i18n.COUNTRIES)} 国 + 世界性国际日，同日同节日合并为一条",
                     stats["global"], "global.ics", badge="推荐", full=True, webcal=webcal,
                     sub_name="global")
