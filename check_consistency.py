@@ -159,7 +159,12 @@ def check_china_vs_apk(y: int, china: list[dict]) -> None:
     b = {(dt.date.fromisoformat(n["d"]), n["n"]) for n in data["nodes"]}
     for k in sorted(a - b):
         bad(f"[{y}] 中国日历有、Apk 无：{k[0]} {k[1]}")
+    # 2026-12-23：世界日/跨年夜已从 china.ics 移出（走 intl.ics），但 App 中国池保留它们
+    # 供首页倒计时使用，所以这一部分「Apk 有、中国日历无」是预期差异。
     for k in sorted(b - a):
+        o = obs.OBS_BY_NAME.get(k[1])
+        if (o is not None and o.scope == "world") or k[1] == "跨年夜":
+            continue
         bad(f"[{y}] Apk 有、中国日历无：{k[0]} {k[1]}")
 
     # 远程更新包必须与内置包逐字节一致
@@ -206,9 +211,6 @@ def check_algo_years(years=(2028, 2029, 2030)) -> None:
         nodes = {(dt.date.fromisoformat(n["d"]), n["n"]) for n in
                  json.load(open(path, encoding="utf-8"))["nodes"]}
         for o in obs.solar_of(y, terms):
-            # 与 china.ics 同口径：世界日、跨年夜不进中国节点（见 build_china）
-            if o.scope == "world" or o.name == "跨年夜":
-                continue
             if (o.date, o.name) not in nodes:
                 bad(f"[{y}] 算法年份缺源表条目：{o.date} {o.name}")
 
