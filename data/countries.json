@@ -131,13 +131,13 @@
           "slug": "south-asia",
           "zh": "南亚 · 中亚合集",
           "note": "印巴孟尼",
-          "count": 152
+          "count": 162
         },
         {
           "slug": "india",
           "zh": "印度",
           "note": "联邦与主要节日",
-          "count": 39
+          "count": 49
         },
         {
           "slug": "pk",
@@ -368,13 +368,13 @@
           "slug": "north-america",
           "zh": "北美合集",
           "note": "美 · 加 · 墨",
-          "count": 42
+          "count": 44
         },
         {
           "slug": "us",
           "zh": "美国",
           "note": "联邦假日",
-          "count": 27
+          "count": 29
         },
         {
           "slug": "canada",
