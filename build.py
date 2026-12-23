@@ -446,8 +446,20 @@ def tag_rows(area: str, rows) -> list[tuple]:
     return out
 
 
+# 国别手工补充条目定义在 foreign_observances.OVERSEAS_EXTRA（数据定义文件，
+# 纳入源表指纹，新增/修改会自动抬数据版本）；这里只负责把它接进 build_overseas 与全球池。
+OVERSEAS_EXTRA = foreign_observances.OVERSEAS_EXTRA
+OVERSEAS_EXTRA_DESC: dict[tuple[str, str], str] = {
+    (area, label): desc
+    for area, rows in OVERSEAS_EXTRA.items()
+    for _m, _d, label, desc in rows
+}
+
+
 def evs_of(tagged) -> list[Ev]:
-    return [one(d, f"{area} · {label}" + ("（补假）" if sub else "")) for d, area, _k, label, _e, sub in tagged]
+    return [one(d, f"{area} · {label}" + ("（补假）" if sub else ""),
+                OVERSEAS_EXTRA_DESC.get((area, label), ""))
+            for d, area, _k, label, _e, sub in tagged]
 
 
 def build_overseas(y: int) -> list[Country]:
@@ -468,6 +480,8 @@ def build_overseas(y: int) -> list[Country]:
         if code == "KR":
             for i, label in enumerate(("春节", "春节初二", "春节初三")):
                 pairs.append((spring + dt.timedelta(days=i), label))
+        for m, d, label, _desc in OVERSEAS_EXTRA.get(zh, []):
+            pairs.append((dt.date(y, m, d), label))
 
         tagged, seen = [], set()
         for d, name in sorted(pairs):
@@ -499,7 +513,8 @@ def merge_semantic(tagged, threshold: int = 2) -> list[Ev]:
         if sub:
             label += "（补假）"
         if len(areas) < threshold:
-            out.append(one(start, f"{areas[0]} · {label}"))
+            out.append(one(start, f"{areas[0]} · {label}",
+                           OVERSEAS_EXTRA_DESC.get((areas[0], label), "")))
             continue
         unit = "个国家/地区" if any(a.endswith(("香港", "澳门", "台湾")) for a in areas) else "国"
         desc = f"包含 {len(areas)} {unit}：{'、'.join(areas)}。"
