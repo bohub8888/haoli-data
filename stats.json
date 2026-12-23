@@ -77,7 +77,8 @@
     "africa": 50,
     "global": 796,
     "religion": 15,
-    "world-events": 68
+    "world-events": 68,
+    "intl": 163
   },
   "2027": {
     "china": 320,
@@ -157,6 +158,7 @@
     "africa": 57,
     "global": 777,
     "religion": 15,
-    "world-events": 51
+    "world-events": 51,
+    "intl": 163
   }
 }
