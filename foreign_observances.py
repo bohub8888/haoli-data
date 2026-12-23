@@ -33,9 +33,29 @@ ENTRIES: list[dict] = []
 # 每项 (月, 日, 显示名, 说明)；说明末尾带官方来源，网页详情可点开。
 OVERSEAS_EXTRA: dict[str, list[tuple[int, int, str, str]]] = {
     "印度": [
+        (1, 12, "青年节",
+         "印度国家青年节（National Youth Day），每年 1 月 12 日，1985 年由印度政府设立，纪念哲学家辨喜诞辰。"
+         "\n官方来源：https://www.pib.gov.in/PressReleseDetailm.aspx?PRID=2213840"),
+        (2, 28, "科学日",
+         "印度国家科学日（National Science Day），每年 2 月 28 日，1986 年印度政府批准设立，纪念物理学家拉曼发现「拉曼效应」。"
+         "\n官方来源：https://static.pib.gov.in/WriteReadData/specificdocs/documents/2024/feb/doc2024228314801.pdf"),
+        (8, 29, "体育日",
+         "印度国家体育日（National Sports Day），每年 8 月 29 日，纪念印度曲棍球名宿马乔·钱德诞辰，总理每年致贺词。"
+         "\n官方来源：https://www.pib.gov.in/PressReleasePage.aspx?PRID=2304488"),
+        (10, 31, "统一日",
+         "印度国家统一日（Rashtriya Ekta Diwas），每年 10 月 31 日，2014 年印度政府设立，纪念首任副总理兼内政部长帕特尔诞辰。"
+         "\n官方来源：https://www.pib.gov.in/PressReleseDetailm.aspx?PRID=2184055"),
+        (11, 26, "宪法日",
+         "印度宪法日（Samvidhan Diwas），每年 11 月 26 日，2015 年印度政府设立，纪念 1949 年制宪会议通过宪法，总理每年致公民信。"
+         "\n官方来源：https://www.pib.gov.in/PressReleasePage.aspx?PRID=2341449"),
         (12, 23, "农民节",
          "印度国家农民节（Kisan Diwas），每年 12 月 23 日，纪念印度第五任总理、农民领袖查兰·辛格诞辰。"
          "\n官方来源：https://www.pib.gov.in/PressReleseDetailm.aspx/pib.gov.in/Pressreleaseshare.aspx?PRID=2087003"),
+    ],
+    "美国": [
+        (9, 17, "宪法日",
+         "美国宪法日暨公民日（Constitution Day and Citizenship Day），每年 9 月 17 日，由国会立法（36 U.S.C. §106）设立，纪念 1787 年宪法签署，总统每年发布公告。"
+         "\n官方来源：https://uscode.house.gov/us/usc/119-120/t36/s106"),
     ],
 }
 
