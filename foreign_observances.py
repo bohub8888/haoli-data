@@ -27,6 +27,18 @@ from __future__ import annotations
 # 空表机制保留：若将来逐条确认要补某外国日，仍走本表（A 级官方源 + 不进中国日历）。
 ENTRIES: list[dict] = []
 
+# 2026-12-23 补：holidays 库各国子集只收法定公假，不收「政府设立但不上班」的单国纪念日。
+# 这张表按国家中文名补进 build_overseas 的 pairs，因此同一条数据同时进该国分国 ICS、
+# 地区合集、全球总表、网站与 App，不进中国日历，也不会像 ENTRIES 那样再并一次造成重复。
+# 每项 (月, 日, 显示名, 说明)；说明末尾带官方来源，网页详情可点开。
+OVERSEAS_EXTRA: dict[str, list[tuple[int, int, str, str]]] = {
+    "印度": [
+        (12, 23, "农民节",
+         "印度国家农民节（Kisan Diwas），每年 12 月 23 日，纪念印度第五任总理、农民领袖查兰·辛格诞辰。"
+         "\n官方来源：https://www.pib.gov.in/PressReleseDetailm.aspx/pib.gov.in/Pressreleaseshare.aspx?PRID=2087003"),
+    ],
+}
+
 
 def for_year(y: int) -> list[dict]:
     """按年份物化条目（本表日期固定，逐年不变）。"""
