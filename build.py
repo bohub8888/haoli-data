@@ -1005,6 +1005,25 @@ def build_year(y: int) -> tuple[dict, dict]:
             if r.get("u"):
                 note["u"] = r["u"]
             day_notes[wn] = note
+
+    # ---- 国际单独成册（v2.4 2026-12-23）--------------------------------------
+    # 让「国际 + 中国 + 某国」自由组合订阅：以前只有「全部」与「各国」，想要
+    # 国际日就得订阅全部再忍着 62 国。口径与网站「国际」分类列严格同源——只取
+    # day_rows 里 c == "国际" 的条目（世界性 / 国际性纪念日与无国别通行节日），
+    # 不含「N 国 · X」合并条，也不含宗教/演出/会议等专题（那些各自有 ics）。
+    intl_names = {r["t"] for r in day_rows if r.get("c") == "国际"}
+    intl_evs = [e for e in glob if e.summary in intl_names]
+    stats["intl"] = write_ics(
+        os.path.join(out_ics, f"intl-{y}.ics"),
+        f"蚝历 · 国际日与世界日（{y}）",
+        intl_evs,
+        "intl",
+        y,
+        f"无国别的世界性 / 国际性纪念日与通行节日（{y}），不含任何单一国家的假日",
+    )
+    meta["intl"] = {"zh": "国际日与世界日", "note": "世界水日 · 国际教育日 · 地球日等无国别共识日",
+                    "region": "国际"}
+
     # v1.66：元数据算完再落盘（每行带 g），官网月视图排序与 App 严格同源。
     # v1.71：网站显示名剥「地区 · 」前缀，与小组件 / 全量池同口径（g 档位不变）
     site_rows = []
@@ -1284,6 +1303,11 @@ def write_countries_json(stats: dict, meta: dict, window: list[int]) -> None:
     def item(slug: str, zh: str, note: str) -> dict:
         return {"slug": slug, "zh": zh, "note": note, "count": int(stats.get(slug, 0))}
 
+    # 国际：放最前，与网站分区顺序一致（中国 → 国际 → 全部 → 各国）
+    if "intl" in stats:
+        groups.append({"title": "国际",
+                       "items": [item("intl", meta["intl"]["zh"], meta["intl"]["note"])]})
+
     # 中国港澳台：放最前，和网站「中国」分区相邻
     hmt = [item(k, meta[k]["zh"], meta[k]["note"]) for k in ("hk", "mo", "tw") if k in stats]
     if hmt:
@@ -1342,6 +1366,15 @@ def render_site(all_stats: dict[int, dict], metas: dict) -> None:
         if key in stats:
             topic_cards.append(card_html(meta[key]["zh"], tip, stats[key], f"{key}.ics",
                                          webcal=webcal, sub_name=key))
+    if "intl" in stats:
+        sections.append(
+            "  <div class=\"section\">\n"
+            '    <div class="section-title">国际</div>\n'
+            '    <div class="cards">\n'
+            + card_html(meta["intl"]["zh"], meta["intl"]["note"], stats["intl"],
+                        "intl.ics", webcal=webcal, sub_name="intl")
+            + "\n    </div>\n  </div>"
+        )
     sections.append(
         "  <div class=\"section\">\n"
         '    <div class="section-title">全部 · 一键全导入</div>\n'
