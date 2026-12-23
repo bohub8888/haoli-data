@@ -1019,6 +1019,12 @@ def build_year(y: int) -> tuple[dict, dict]:
     # 不含「N 国 · X」合并条，也不含宗教/演出/会议等专题（那些各自有 ics）。
     intl_names = {r["t"] for r in day_rows if r.get("c") == "国际"}
     intl_evs = [e for e in glob if e.summary in intl_names]
+    # 被同日合并改名的世界日（如 2/21「烈士日暨国际母语日」归孟加拉国）不会出现在
+    # day_rows 的「国际」分类里，这里按源表 scope=world 补齐，保证 intl.ics 不缺项。
+    have_intl = {(e.start, e.summary) for e in intl_evs}
+    for o in obs.solar_of(y, solar_terms(y)):
+        if o.scope == "world" and (o.date, o.name) not in have_intl:
+            intl_evs.append(one(o.date, o.name, o.note or "国际日 / 世界日，全球共同纪念。"))
     stats["intl"] = write_ics(
         os.path.join(out_ics, f"intl-{y}.ics"),
         f"蚝历 · 国际日与世界日（{y}）",
